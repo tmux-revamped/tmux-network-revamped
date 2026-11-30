@@ -3,17 +3,17 @@
 [ -n "${NETWORK_REVAMPED_NETWORK_LOADED:-}" ] && return 0
 NETWORK_REVAMPED_NETWORK_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
-# shellcheck source=SCRIPTDIR/publish.sh
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
 . "${REVAMPED_LIB}/publish.sh"
-# shellcheck source=SCRIPTDIR/ticker.sh
+# shellcheck source=SCRIPTDIR/../lib/ticker.sh
 . "${REVAMPED_LIB}/ticker.sh"
 
 network_revamped_format() {
@@ -21,26 +21,18 @@ network_revamped_format() {
 }
 
 network_revamped_resolve() {
-  env | NETWORK_REVAMPED_ROWS="${NETWORK_REVAMPED_SETTINGS}" NETWORK_REVAMPED_VALUES="$1" awk -v live="${NETWORK_REVAMPED_LIVE}" '
+  network_revamped_resolve_rows="${NETWORK_REVAMPED_SETTINGS}" network_revamped_resolve_values="$1" awk -v live="${NETWORK_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["NETWORK_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["NETWORK_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["network_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["network_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["NETWORK_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "NETWORK_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) {
-        value[want[key]] = substr($0, at + 1)
-      }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -49,17 +41,16 @@ network_revamped_resolve() {
 }
 
 network_revamped_setting_rows() {
-  network_revamped_setting_rows_format=$(network_revamped_format)
-  network_revamped_setting_rows_live=$(tmux display-message -p "${network_revamped_setting_rows_format}" 2>/dev/null) || network_revamped_setting_rows_live=""
+  network_revamped_setting_rows_format=$(network_revamped_format) || return
+  network_revamped_setting_rows_live=$(revamped_tmux_fields "${network_revamped_setting_rows_format}") || return
   network_revamped_resolve "${network_revamped_setting_rows_live}"
 }
 
 network_revamped_load() {
-  network_revamped_load_values=$(network_revamped_setting_rows)
+  network_revamped_load_values=$(network_revamped_setting_rows) || return
   while IFS='	' read -r network_revamped_load_name network_revamped_load_value; do
-    IFS= read -r "NETWORK_REVAMPED_S_${network_revamped_load_name}" <<EOF
-${network_revamped_load_value}
-EOF
+    revamped_tmux_decode "${network_revamped_load_value}" || return
+    eval "NETWORK_REVAMPED_S_${network_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${network_revamped_load_values}
 EOF
@@ -89,7 +80,8 @@ network_revamped_emit() {
     *\;) network_revamped_emit_arg="${network_revamped_emit_arg%;}\\;" ;;
     *) ;;
     esac
-    NETWORK_REVAMPED_PLAN="${NETWORK_REVAMPED_PLAN}${network_revamped_emit_arg:-${NETWORK_REVAMPED_EMPTY}}
+    revamped_tmux_word "${network_revamped_emit_arg}"
+    NETWORK_REVAMPED_PLAN="${NETWORK_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${NETWORK_REVAMPED_EMPTY}}
 "
   done
   NETWORK_REVAMPED_PLAN="${NETWORK_REVAMPED_PLAN}
@@ -111,7 +103,8 @@ network_revamped_send() {
     [ -z "${network_revamped_send_sep}" ] || set -- "$@" "${network_revamped_send_sep}"
     network_revamped_send_sep=""
     [ "${network_revamped_send_line}" != "${NETWORK_REVAMPED_EMPTY}" ] || network_revamped_send_line=""
-    set -- "$@" "${network_revamped_send_line}"
+    revamped_tmux_unword "${network_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${NETWORK_REVAMPED_PLAN}
 PLAN
@@ -125,7 +118,8 @@ network_revamped_send_each() {
   while IFS= read -r network_revamped_send_each_line; do
     if [ -n "${network_revamped_send_each_line}" ]; then
       [ "${network_revamped_send_each_line}" != "${NETWORK_REVAMPED_EMPTY}" ] || network_revamped_send_each_line=""
-      set -- "$@" "${network_revamped_send_each_line}"
+      revamped_tmux_unword "${network_revamped_send_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -143,22 +137,22 @@ network_revamped_deliver() {
 }
 
 network_revamped_lines() {
-  printf '%s' "${NETWORK_REVAMPED_PLAN}" | awk -v empty="${NETWORK_REVAMPED_EMPTY}" '$0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${NETWORK_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${NETWORK_REVAMPED_EMPTY}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } $0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 network_revamped_json() {
-  printf '%s' "${NETWORK_REVAMPED_PLAN}" | awk -v empty="${NETWORK_REVAMPED_EMPTY}" '
-    function quote(s,    out, i, c) {
+  printf '%s' "${NETWORK_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${NETWORK_REVAMPED_EMPTY}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
     $0 == empty { $0 = "" }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -171,7 +165,7 @@ network_revamped_bindings() {
 }
 
 network_revamped_setting_name() {
-  network_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  network_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${NETWORK_REVAMPED_NAMES} " in
   *" ${network_revamped_setting_name_raw} "*) printf '%s\n' "${network_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -195,7 +189,7 @@ network_revamped_job_quote() {
 }
 
 network_revamped_carried() {
-  network_revamped_carried_set=$(env | sed -n 's/^NETWORK_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  network_revamped_carried_set=$(env | sed -n 's/^NETWORK_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${network_revamped_carried_set}" ] || return 0
   printf '%s\n' "${network_revamped_carried_set}" | NETWORK_REVAMPED_WANTED="${NETWORK_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["NETWORK_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -218,13 +212,13 @@ network_revamped_carried() {
 
 network_revamped_tools() {
   network_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/network-revamped"
-  NETWORK_REVAMPED_TOOL=$(network_revamped_literal "${network_revamped_tools_path}")
-  NETWORK_REVAMPED_JOB=$(network_revamped_job_quote "${network_revamped_tools_path}")
-  network_revamped_tools_rows=$(network_revamped_carried)
+  NETWORK_REVAMPED_TOOL=$(network_revamped_literal "${network_revamped_tools_path}") || return
+  NETWORK_REVAMPED_JOB=$(network_revamped_job_quote "${network_revamped_tools_path}") || return
+  network_revamped_tools_rows=$(network_revamped_carried) || return
   while IFS='	' read -r network_revamped_tools_flag network_revamped_tools_value; do
     [ -n "${network_revamped_tools_flag}" ] || continue
-    NETWORK_REVAMPED_TOOL="${NETWORK_REVAMPED_TOOL} --${network_revamped_tools_flag} $(network_revamped_literal "${network_revamped_tools_value}")"
-    NETWORK_REVAMPED_JOB="${NETWORK_REVAMPED_JOB} --${network_revamped_tools_flag} $(network_revamped_job_quote "${network_revamped_tools_value}")"
+    NETWORK_REVAMPED_TOOL="${NETWORK_REVAMPED_TOOL} --${network_revamped_tools_flag} $(network_revamped_literal "${network_revamped_tools_value}")" || return
+    NETWORK_REVAMPED_JOB="${NETWORK_REVAMPED_JOB} --${network_revamped_tools_flag} $(network_revamped_job_quote "${network_revamped_tools_value}")" || return
   done <<EOF
 ${network_revamped_tools_rows}
 EOF
@@ -325,7 +319,7 @@ network_revamped_iface() {
 
 network_revamped_counters_macos() {
   network_revamped_counters_macos_raw=$(netstat -ib 2>/dev/null) || network_revamped_counters_macos_raw=""
-  network_revamped_counters_macos_pair=$(printf '%s\n' "${network_revamped_counters_macos_raw}" | awk -v i="${NETWORK_REVAMPED_IFACE}" '$1 == i && NF >= 10 && $(NF - 4) ~ /^[0-9]+$/ && $(NF - 1) ~ /^[0-9]+$/ { print $(NF - 4) " " $(NF - 1); exit }')
+  network_revamped_counters_macos_pair=$(printf '%s\n' "${network_revamped_counters_macos_raw}" | awk -v i="${NETWORK_REVAMPED_IFACE}" '$1 == i && NF >= 10 && $(NF - 4) ~ /^[0-9]+$/ && $(NF - 1) ~ /^[0-9]+$/ { print $(NF - 4) " " $(NF - 1); exit }') || return
   IFS=' ' read -r NETWORK_REVAMPED_RX NETWORK_REVAMPED_TX <<EOF
 ${network_revamped_counters_macos_pair}
 EOF
@@ -333,8 +327,7 @@ EOF
 
 network_revamped_counters_linux() {
   network_revamped_counters_linux_raw=$(cat /proc/net/dev 2>/dev/null) || network_revamped_counters_linux_raw=""
-  # shellcheck disable=SC2034
-  while IFS=' :' read -r network_revamped_counters_linux_name NETWORK_REVAMPED_RX network_revamped_counters_linux_skip network_revamped_counters_linux_skip network_revamped_counters_linux_skip network_revamped_counters_linux_skip network_revamped_counters_linux_skip network_revamped_counters_linux_skip network_revamped_counters_linux_skip NETWORK_REVAMPED_TX network_revamped_counters_linux_skip; do
+  while IFS=' :' read -r network_revamped_counters_linux_name NETWORK_REVAMPED_RX _ _ _ _ _ _ _ NETWORK_REVAMPED_TX _; do
     [ "${network_revamped_counters_linux_name}" != "${NETWORK_REVAMPED_IFACE}" ] || return 0
   done <<EOF
 ${network_revamped_counters_linux_raw}
@@ -405,19 +398,19 @@ network_revamped_rates() {
 }
 
 network_revamped_clear() {
-  network_revamped_store download ""
-  network_revamped_store upload ""
-  network_revamped_store total ""
-  network_revamped_store down_smooth ""
-  network_revamped_store up_smooth ""
-  network_revamped_store sample_ms ""
+  network_revamped_store download "" || return
+  network_revamped_store upload "" || return
+  network_revamped_store total "" || return
+  network_revamped_store down_smooth "" || return
+  network_revamped_store up_smooth "" || return
+  network_revamped_store sample_ms "" || return
   network_revamped_store download_ts "${NETWORK_REVAMPED_NOW}"
 }
 
 network_revamped_sample() {
-  network_revamped_counters
+  network_revamped_counters || return
   if ! revamped_cache_is_number "${NETWORK_REVAMPED_RX}" || ! revamped_cache_is_number "${NETWORK_REVAMPED_TX}"; then
-    network_revamped_clear
+    network_revamped_clear || return
     return 0
   fi
   network_revamped_sample_down=0 network_revamped_sample_up=0
@@ -436,14 +429,14 @@ network_revamped_sample() {
   network_revamped_sample_text=$(network_revamped_rates "${network_revamped_sample_down}" "${network_revamped_sample_up}" "${NETWORK_REVAMPED_PLACES}") || network_revamped_sample_text=""
   network_revamped_sample_first="${network_revamped_sample_text%%"${REVAMPED_PUBLISH_NEWLINE}"*}"
   network_revamped_sample_second="${network_revamped_sample_text#*"${REVAMPED_PUBLISH_NEWLINE}"}"
-  network_revamped_store download "${network_revamped_sample_first}"
-  network_revamped_store upload "${network_revamped_sample_second}"
-  network_revamped_store total "$((network_revamped_sample_down + network_revamped_sample_up))"
-  network_revamped_store down_smooth "${network_revamped_sample_down}"
-  network_revamped_store up_smooth "${network_revamped_sample_up}"
-  network_revamped_store rx_raw "${NETWORK_REVAMPED_RX}"
-  network_revamped_store tx_raw "${NETWORK_REVAMPED_TX}"
-  network_revamped_store sample_ms "${NETWORK_REVAMPED_MS}"
+  network_revamped_store download "${network_revamped_sample_first}" || return
+  network_revamped_store upload "${network_revamped_sample_second}" || return
+  network_revamped_store total "$((network_revamped_sample_down + network_revamped_sample_up))" || return
+  network_revamped_store down_smooth "${network_revamped_sample_down}" || return
+  network_revamped_store up_smooth "${network_revamped_sample_up}" || return
+  network_revamped_store rx_raw "${NETWORK_REVAMPED_RX}" || return
+  network_revamped_store tx_raw "${NETWORK_REVAMPED_TX}" || return
+  network_revamped_store sample_ms "${NETWORK_REVAMPED_MS}" || return
   network_revamped_store download_ts "${NETWORK_REVAMPED_NOW}"
 }
 
@@ -454,7 +447,7 @@ network_revamped_first_match() {
 network_revamped_read_vpn() {
   if revamped_is_macos; then
     network_revamped_read_vpn_raw=$(netstat -rn -f inet 2>/dev/null) || network_revamped_read_vpn_raw=""
-    NETWORK_REVAMPED_READ=$(printf '%s\n' "${network_revamped_read_vpn_raw}" | network_revamped_first_match '(utun|tun|tap|ipsec|ppp)[0-9]+')
+    NETWORK_REVAMPED_READ=$(printf '%s\n' "${network_revamped_read_vpn_raw}" | network_revamped_first_match '(utun|tun|tap|ipsec|ppp)[0-9]+') || return
     return 0
   fi
   network_revamped_read_vpn_raw=$(ip -o link show up 2>/dev/null) || network_revamped_read_vpn_raw=""
@@ -464,7 +457,7 @@ network_revamped_read_vpn() {
 network_revamped_read_vpn_name() {
   if revamped_is_macos; then
     network_revamped_read_vpn_name_raw=$(scutil --nc list 2>/dev/null) || network_revamped_read_vpn_name_raw=""
-    NETWORK_REVAMPED_READ=$(printf '%s\n' "${network_revamped_read_vpn_name_raw}" | awk -F '"' '/Connected/ { print $2; exit }')
+    NETWORK_REVAMPED_READ=$(printf '%s\n' "${network_revamped_read_vpn_name_raw}" | awk -F '"' '/Connected/ { print $2; exit }') || return
     return 0
   fi
   network_revamped_read_vpn_name_raw=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null) || network_revamped_read_vpn_name_raw=""
@@ -502,7 +495,7 @@ network_revamped_airport() {
 network_revamped_read_wifi() {
   if revamped_is_macos; then
     network_revamped_airport
-    NETWORK_REVAMPED_READ=$(printf '%s\n' "${NETWORK_REVAMPED_AIRPORT}" | awk '/Signal \/ Noise/ { if (match($0, /-[0-9]+/)) { print substr($0, RSTART, RLENGTH) } exit }')
+    NETWORK_REVAMPED_READ=$(printf '%s\n' "${NETWORK_REVAMPED_AIRPORT}" | awk '/Signal \/ Noise/ { if (match($0, /-[0-9]+/)) { print substr($0, RSTART, RLENGTH) } exit }') || return
     return 0
   fi
   network_revamped_read_wifi_raw=$(cat /proc/net/wireless 2>/dev/null) || network_revamped_read_wifi_raw=""
@@ -512,11 +505,11 @@ network_revamped_read_wifi() {
 network_revamped_read_ssid() {
   if revamped_is_macos; then
     network_revamped_airport
-    NETWORK_REVAMPED_READ=$(printf '%s\n' "${NETWORK_REVAMPED_AIRPORT}" | awk '/Current Network Information:/ { getline line; sub(/^[[:space:]]+/, "", line); sub(/:[[:space:]]*$/, "", line); print line; exit }')
+    NETWORK_REVAMPED_READ=$(printf '%s\n' "${NETWORK_REVAMPED_AIRPORT}" | awk '/Current Network Information:/ { getline line; sub(/^[[:space:]]+/, "", line); sub(/:[[:space:]]*$/, "", line); print line; exit }') || return
     return 0
   fi
   network_revamped_read_ssid_raw=$(iwgetid -r 2>/dev/null) || network_revamped_read_ssid_raw=""
-  NETWORK_REVAMPED_READ=$(printf '%s\n' "${network_revamped_read_ssid_raw}" | awk 'NR == 1 { sub(/[[:space:]]+$/, "", $0); print; exit }')
+  NETWORK_REVAMPED_READ=$(printf '%s\n' "${network_revamped_read_ssid_raw}" | awk 'NR == 1 { sub(/[[:space:]]+$/, "", $0); print; exit }') || return
   [ -z "${NETWORK_REVAMPED_READ}" ] || return 0
   [ -n "${NETWORK_REVAMPED_IFACE}" ] || return 0
   network_revamped_read_ssid_raw=$(iw dev "${NETWORK_REVAMPED_IFACE}" link 2>/dev/null) || network_revamped_read_ssid_raw=""
@@ -543,7 +536,7 @@ network_revamped_read_online() {
     ! curl -sf -o /dev/null --connect-timeout 2 -m 3 "${NETWORK_REVAMPED_ONLINE_URL}" 2>/dev/null || NETWORK_REVAMPED_READ=up
     return 0
   fi
-  network_revamped_read_ping
+  network_revamped_read_ping || return
   [ -z "${NETWORK_REVAMPED_READ}" ] || NETWORK_REVAMPED_READ=up
 }
 
@@ -557,50 +550,50 @@ network_revamped_due() {
 }
 
 network_revamped_keep() {
-  network_revamped_store "$1" "${NETWORK_REVAMPED_READ}"
+  network_revamped_store "$1" "${NETWORK_REVAMPED_READ}" || return
   network_revamped_store "$1_ts" "${NETWORK_REVAMPED_NOW}"
 }
 
 network_revamped_probes() {
   NETWORK_REVAMPED_AIRPORT_READ=0
   if network_revamped_due vpn "${NETWORK_REVAMPED_S_vpn_ts}" "${NETWORK_REVAMPED_S_vpn_interval}" "${NETWORK_REVAMPED_DEFAULT_PROBE}"; then
-    network_revamped_read_vpn
-    network_revamped_keep vpn
+    network_revamped_read_vpn || return
+    network_revamped_keep vpn || return
   fi
   if network_revamped_due vpn_name "${NETWORK_REVAMPED_S_vpn_name_ts}" "${NETWORK_REVAMPED_S_vpn_name_interval}" "${NETWORK_REVAMPED_DEFAULT_PROBE}"; then
-    network_revamped_read_vpn_name
-    network_revamped_keep vpn_name
+    network_revamped_read_vpn_name || return
+    network_revamped_keep vpn_name || return
   fi
   if network_revamped_due ip "${NETWORK_REVAMPED_S_ip_ts}" "${NETWORK_REVAMPED_S_ip_interval}" "${NETWORK_REVAMPED_DEFAULT_PROBE}"; then
-    network_revamped_read_ip
-    network_revamped_keep ip
+    network_revamped_read_ip || return
+    network_revamped_keep ip || return
   fi
   if network_revamped_due connections "${NETWORK_REVAMPED_S_connections_ts}" "${NETWORK_REVAMPED_S_connections_interval}" "${NETWORK_REVAMPED_DEFAULT_PROBE}"; then
-    network_revamped_read_connections
-    network_revamped_keep connections
+    network_revamped_read_connections || return
+    network_revamped_keep connections || return
   fi
   if network_revamped_due wifi "${NETWORK_REVAMPED_S_wifi_ts}" "${NETWORK_REVAMPED_S_wifi_interval}" "${NETWORK_REVAMPED_DEFAULT_PROBE}"; then
-    network_revamped_read_wifi
-    network_revamped_keep wifi
+    network_revamped_read_wifi || return
+    network_revamped_keep wifi || return
   fi
   if network_revamped_due ssid "${NETWORK_REVAMPED_S_ssid_ts}" "${NETWORK_REVAMPED_S_ssid_interval}" "${NETWORK_REVAMPED_DEFAULT_PROBE}"; then
-    network_revamped_read_ssid
-    network_revamped_keep ssid
+    network_revamped_read_ssid || return
+    network_revamped_keep ssid || return
   fi
   network_revamped_probes_remote
 }
 
 network_revamped_probes_remote() {
   if [ "${NETWORK_REVAMPED_S_ping_enabled}" = 1 ] && network_revamped_due ping "${NETWORK_REVAMPED_S_ping_ts}" "${NETWORK_REVAMPED_S_ping_interval}" "${NETWORK_REVAMPED_DEFAULT_PING}"; then
-    network_revamped_read_ping
-    network_revamped_keep ping
+    network_revamped_read_ping || return
+    network_revamped_keep ping || return
   fi
   if [ "${NETWORK_REVAMPED_S_public_ip_enabled}" = 1 ] && network_revamped_due public_ip "${NETWORK_REVAMPED_S_public_ip_ts}" "${NETWORK_REVAMPED_S_public_ip_interval}" "${NETWORK_REVAMPED_DEFAULT_PUBLIC_IP}"; then
-    network_revamped_read_public_ip
-    network_revamped_keep public_ip
+    network_revamped_read_public_ip || return
+    network_revamped_keep public_ip || return
   fi
   if [ "${NETWORK_REVAMPED_S_online_enabled}" = 1 ] && network_revamped_due online "${NETWORK_REVAMPED_S_online_ts}" "${NETWORK_REVAMPED_S_online_interval}" "${NETWORK_REVAMPED_DEFAULT_PROBE}"; then
-    network_revamped_read_online
+    network_revamped_read_online || return
     network_revamped_keep online
   fi
 }
@@ -609,8 +602,8 @@ network_revamped_refresh() {
   NETWORK_REVAMPED_PLAN=""
   network_revamped_clock
   network_revamped_iface
-  network_revamped_sample
-  network_revamped_probes
+  network_revamped_sample || return
+  network_revamped_probes || return
   NETWORK_REVAMPED_STORED=1
   network_revamped_send || NETWORK_REVAMPED_STORED=0
 }
@@ -662,15 +655,13 @@ network_revamped_value_colour() {
 network_revamped_value_speed() {
   NETWORK_REVAMPED_OUT=""
   [ -n "${NETWORK_REVAMPED_S_download}${NETWORK_REVAMPED_S_upload}" ] || return 0
-  # shellcheck disable=SC2059
-  NETWORK_REVAMPED_OUT=$(printf "${NETWORK_REVAMPED_S_speed_format}" "${NETWORK_REVAMPED_S_download}" "${NETWORK_REVAMPED_S_upload}")
+  NETWORK_REVAMPED_OUT=$(revamped_publish_format "${NETWORK_REVAMPED_S_speed_format}" "${NETWORK_REVAMPED_S_download}" "${NETWORK_REVAMPED_S_upload}")
 }
 
 network_revamped_value_shaped() {
   NETWORK_REVAMPED_OUT=""
   [ -n "$2" ] || return 0
-  # shellcheck disable=SC2059
-  NETWORK_REVAMPED_OUT=$(printf "$1" "$2")
+  NETWORK_REVAMPED_OUT=$(revamped_publish_format "$1" "$2")
 }
 
 network_revamped_value_online() {
@@ -748,13 +739,17 @@ network_revamped_pad() {
 }
 
 network_revamped_label() {
+  if [ "${NETWORK_REVAMPED_LABEL}" = off ]; then
+    NETWORK_REVAMPED_LABEL=""
+    return 0
+  fi
   [ -z "${NETWORK_REVAMPED_LABEL}" ] || return 0
   [ "${NETWORK_REVAMPED_S_icons}" = nerd ] || return 0
   NETWORK_REVAMPED_LABEL=$(printf '%b' "${NETWORK_REVAMPED_GLYPH}")
 }
 
 network_revamped_output() {
-  network_revamped_value "$1"
+  network_revamped_value "$1" || return
   [ -n "${NETWORK_REVAMPED_OUT}" ] || return 0
   case "$1" in
   fg_color | bg_color) return 0 ;;
@@ -766,12 +761,12 @@ network_revamped_output() {
 }
 
 network_revamped_show() {
-  network_revamped_output "$1"
+  network_revamped_output "$1" || return
   [ -z "${NETWORK_REVAMPED_OUT}" ] || printf '%s\n' "${NETWORK_REVAMPED_OUT}"
 }
 
 network_revamped_status() {
-  network_revamped_load
+  network_revamped_load || return
   network_revamped_now
   network_revamped_limit
   NETWORK_REVAMPED_WANT="${NETWORK_REVAMPED_S_published} $1"
@@ -807,12 +802,12 @@ network_revamped_daemon() {
 }
 
 network_revamped_popup() {
-  network_revamped_version
+  network_revamped_version || return
   if ! network_revamped_version_ge "${NETWORK_REVAMPED_TMUX}" "${NETWORK_REVAMPED_POPUP_SINCE}"; then
     network_revamped_say "the popup needs tmux ${NETWORK_REVAMPED_POPUP_SINCE} or later"
     return 0
   fi
-  network_revamped_tools
+  network_revamped_tools || return
   tmux display-popup -E -w "${NETWORK_REVAMPED_POPUP_WIDTH}" -h "${NETWORK_REVAMPED_POPUP_HEIGHT}" "${NETWORK_REVAMPED_TOOL} card; printf '\\nPress Enter to close. '; read -r network_revamped_wait" 2>/dev/null || :
 }
 
@@ -866,35 +861,35 @@ network_revamped_plan_status() {
     network_revamped_plan_status_now=$(tmux show-option -gqv "${network_revamped_plan_status_option}" 2>/dev/null) || network_revamped_plan_status_now=""
     network_revamped_plan_status_all="${network_revamped_plan_status_all} ${network_revamped_plan_status_now}"
     case "${network_revamped_plan_status_now}" in
-    *"#{net_"*"}"*) network_revamped_plan_status_new=$(network_revamped_replaced "${network_revamped_plan_status_now}") ;;
+    *"#{net_"*"}"*) network_revamped_plan_status_new=$(network_revamped_replaced "${network_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     [ "${network_revamped_plan_status_new}" != "${network_revamped_plan_status_now}" ] || continue
     network_revamped_emit set-option -gq "${network_revamped_plan_status_option}" "${network_revamped_plan_status_new}"
   done
-  network_revamped_plan_status_used=$(network_revamped_used "${network_revamped_plan_status_all}")
+  network_revamped_plan_status_used=$(network_revamped_used "${network_revamped_plan_status_all}") || return
   [ "${network_revamped_plan_status_used}" = "${NETWORK_REVAMPED_S_published}" ] || network_revamped_emit set-option -gq @net_revamped_published "${network_revamped_plan_status_used}"
   NETWORK_REVAMPED_S_published="${network_revamped_plan_status_used}"
 }
 
 network_revamped_plan() {
-  network_revamped_load
-  network_revamped_version
+  network_revamped_load || return
+  network_revamped_version || return
   NETWORK_REVAMPED_NOTES=0
   ! network_revamped_version_ge "${NETWORK_REVAMPED_TMUX}" "${NETWORK_REVAMPED_NOTES_SINCE}" || NETWORK_REVAMPED_NOTES=1
-  network_revamped_tools
-  NETWORK_REVAMPED_KEYS=$(network_revamped_held)
+  network_revamped_tools || return
+  NETWORK_REVAMPED_KEYS=$(network_revamped_held) || return
   NETWORK_REVAMPED_PLAN="" NETWORK_REVAMPED_SKIPPED=""
   network_revamped_plan_keys
   network_revamped_plan_status
 }
 
 network_revamped_apply() {
-  network_revamped_plan
+  network_revamped_plan || return
   network_revamped_apply_status=0
   network_revamped_deliver || network_revamped_apply_status=1
   if [ "${NETWORK_REVAMPED_S_render}" = options ]; then
-    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/network-revamped"
+    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/network-revamped" || return
   else
     tmux set-option -gqu @net_revamped_ticker_pid 2>/dev/null || :
   fi

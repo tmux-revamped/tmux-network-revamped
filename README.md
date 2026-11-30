@@ -130,7 +130,7 @@ set -g @net_revamped_online_enabled '1'
 
 ### Labels and widths
 
-`@net_revamped_<metric>_label` prints an icon or word before one metric, only when its value is not empty. `@net_revamped_icons` set to `nerd` labels every metric with a Nerd Font glyph. A metric's own label wins over the set. The default, `ascii`, adds no labels.
+`@net_revamped_<metric>_label` prints an icon or word before one metric, only when its value is not empty. `@net_revamped_icons` set to `nerd` labels every metric with a Nerd Font glyph. A metric's own label wins over the set, and a label set to nothing means the default, so the glyph stays; set a label to `off` to show neither a label nor the glyph. The default, `ascii`, adds no labels.
 
 | Metric | `nerd` glyph |
 |:-------|:-------------|

@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/network_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/network_helpers.bash"
@@ -505,4 +504,16 @@ STUB
   # Assert
   run grep '^settings' <<<"${output}"
   [[ "${output}" == "settings           warn     unknown values: smoothing=150" ]]
+}
+
+@test "commands - a variable shaped like a number setting that is no setting is ignored" {
+  # Arrange
+  local stray=wide
+
+  # Act
+  NETWORK_REVAMPED_STRAY_WIDTH="${stray}" tool version
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${lines[0]}" == "network-revamped "* ]]
 }

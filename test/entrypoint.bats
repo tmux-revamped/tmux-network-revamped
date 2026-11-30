@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/server_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/server_helpers.bash"
@@ -144,4 +143,60 @@ everything() {
   table=$(tmux list-keys -T prefix)
   run grep -c 'network-revamped' <<<"${table}"
   [[ "${output}" == "0" ]]
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working and turns the placeholder into its published option" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${NETWORK_REVAMPED_SETTINGS}" | cut -f 1 && printf "%s\n" ${NETWORK_REVAMPED_LIVE:-}' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@net_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+  tmux set-option -g @net_revamped_render options
+  tmux set-option -g status-right '#{net_download} end'
+
+  # Act
+  tmux run-shell "'${ROOT}/network-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux show-option -gqv status-right
+  [[ "${output}" == '#{E:@net_revamped_out_download} end' ]]
+}
+
+@test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
+  # Arrange
+  tmux set-option -g @net_revamped_render options
+  tmux set-option -g status-right $'a\n#{net_download} \\n\nb'
+
+  # Act
+  tmux run-shell "'${ROOT}/network-revamped.tmux' >'${BATS_TEST_TMPDIR}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux -u show-option -gqv status-right
+  [[ "${output}" == $'a\n#{E:@net_revamped_out_download} \\n\nb' ]]
+}
+
+@test "entrypoint - a plan argument of several lines prints on one line and reaches tmux whole" {
+  # Arrange
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  local value=$'one\n"two" \\n' script="REVAMPED_LIB=\$1/lib; . \"\${REVAMPED_LIB}/network.sh\"; NETWORK_REVAMPED_PLAN=; network_revamped_emit set-option -g @several \"\$2\"; network_revamped_lines; network_revamped_json; network_revamped_send; NETWORK_REVAMPED_PLAN=; network_revamped_emit set-option -g @again \"\$2\"; network_revamped_send_each"
+
+  # Act
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" -c "${script}" sh "${ROOT}" "${value}"
+
+  # Assert
+  [[ "${lines[0]}" == 'set-option -g @several one\n"two" \\n' ]]
+  [[ "${lines[1]}" == '{"bindings":[["set-option","-g","@several","one\n\"two\" \\n"]]}' ]]
+  run tmux -u show-option -gqv @several
+  [[ "${output}" == "${value}" ]]
+  run tmux -u show-option -gqv @again
+  [[ "${output}" == "${value}" ]]
 }

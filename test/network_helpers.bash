@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -53,16 +52,16 @@ now() {
 }
 
 fake_date() {
-  quiet date 'case "${1:-}" in
+  quiet date "case \"\${1:-}\" in
 +%s%N)
-  if [ -f "'"${FAKE}"'/now_ns" ]; then
+  if [ -f \"${FAKE}"'/now_ns" ]; then
     cat "'"${FAKE}"'/now_ns"
   else
-    IFS= read -r seconds <"'"${FAKE}"'/now"
-    printf "%sN\n" "${seconds}"
+    IFS= read -r seconds <"'"${FAKE}/now\"
+    printf \"%sN\\n\" \"\${seconds}\"
   fi
   ;;
-*) cat "'"${FAKE}"'/now" ;;
+*) cat \"${FAKE}"'/now" ;;
 esac'
 }
 
@@ -93,7 +92,7 @@ case "$*" in
 "-rn -f inet") kind=routes ;;
 *) kind=sockets ;;
 esac
-[ ! -f "'"${FAKE}"'/netstat.${kind}" ] || cat "'"${FAKE}"'/netstat.${kind}"'
+[ ! -f "'"${FAKE}/netstat.\${kind}\" ] || cat \"${FAKE}/netstat.\${kind}\""
 }
 
 counters_macos() {
@@ -104,24 +103,24 @@ $1        1500  <Link#12>   aa:bb:cc:dd:ee:ff     2000     0   $2     1500     0
 
 ip_says() {
   printf '%s\n' "$2" >"${FAKE}/ip.$1"
-  quiet ip 'printf "ip %s\n" "$*" >>"'"${FAKE}"'/asked"
-case "$1" in
+  quiet ip 'printf "ip %s\n" "$*" >>"'"${FAKE}/asked\"
+case \"\$1\" in
 route) kind=route ;;
 addr) kind=addr ;;
 *) kind=links ;;
 esac
-[ ! -f "'"${FAKE}"'/ip.${kind}" ] || cat "'"${FAKE}"'/ip.${kind}"'
+[ ! -f \"${FAKE}/ip.\${kind}\" ] || cat \"${FAKE}/ip.\${kind}\""
 }
 
 proc_file() {
   printf '%s\n' "$2" >"${FAKE}/proc.$1"
-  quiet cat 'case "$1" in
+  quiet cat "case \"\$1\" in
 /proc/net/dev) name=dev ;;
 /proc/net/wireless) name=wireless ;;
-*) exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
+*) exec \"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
 esac
-[ -f "'"${FAKE}"'/proc.${name}" ] || exit 1
-exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}"'/proc.${name}"'
+[ -f "'"${FAKE}/proc.\${name}\" ] || exit 1
+exec \"${BATS_TEST_TMPDIR}"'/farm/cat" "'"${FAKE}/proc.\${name}\""
 }
 
 counters_linux() {
@@ -137,10 +136,10 @@ curl_says() {
   quiet curl 'printf "curl %s\n" "$*" >>"'"${FAKE}"'/asked"
 case "$*" in
 *generate_204*)
-  IFS= read -r code <"'"${FAKE}"'/curl.reach"
-  exit "${code}"
+  IFS= read -r code <"'"${FAKE}/curl.reach\"
+  exit \"\${code}\"
   ;;
-*) cat "'"${FAKE}"'/curl.address" ;;
+*) cat \"${FAKE}"'/curl.address" ;;
 esac'
 }
 
@@ -250,8 +249,9 @@ sent() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/network-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/network-revamped" "$@"
 }
 
 tool_path() {
@@ -264,9 +264,9 @@ bin_path() {
 
 has_line() {
   local line
-  for line in "${lines[@]}"; do
+  while IFS= read -r line; do
     [[ "${line}" == "$1" ]] && return 0
-  done
+  done <<<"${output?}"
   return 1
 }
 

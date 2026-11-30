@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -58,40 +57,40 @@ stand_in() {
 }
 
 network() {
-  printf '1000000010\n' >"${BATS_TEST_TMPDIR}/clock"
-  stand_in date 'case "${1:-}" in
+  printf '1000000010\n' >"${BATS_TEST_TMPDIR:?}/clock"
+  stand_in date "case \"\${1:-}\" in
 +%s%N)
-  IFS= read -r tick <"'"${BATS_TEST_TMPDIR}"'/clock"
-  tick=$((tick + 2))
-  printf "%s\n" "${tick}" >"'"${BATS_TEST_TMPDIR}"'/clock.next"
-  mv -f "'"${BATS_TEST_TMPDIR}"'/clock.next" "'"${BATS_TEST_TMPDIR}"'/clock"
-  printf "%s000000000\n" "${tick}"
+  IFS= read -r tick <\"${BATS_TEST_TMPDIR}/clock\"
+  tick=\$((tick + 2))
+  printf \"%s\\n\" \"\${tick}\" >\"${BATS_TEST_TMPDIR}"'/clock.next"
+  mv -f "'"${BATS_TEST_TMPDIR}"'/clock.next" "'"${BATS_TEST_TMPDIR}/clock\"
+  printf \"%s000000000\\n\" \"\${tick}\"
   ;;
 +%s)
-  IFS= read -r tick <"'"${BATS_TEST_TMPDIR}"'/clock"
-  printf "%s\n" "$((tick + 2))"
+  IFS= read -r tick <\"${BATS_TEST_TMPDIR}/clock\"
+  printf \"%s\\n\" \"\$((tick + 2))\"
   ;;
-*) exec "'"${BATS_TEST_TMPDIR}"'/farm/date" "$@" ;;
+*) exec \"${BATS_TEST_TMPDIR}"'/farm/date" "$@" ;;
 esac'
   stand_in route 'printf "   route to: default\n  interface: test0\n"'
-  stand_in ip 'case "$1" in
-route) printf "default via 192.168.0.1 dev test0 proto dhcp\n" ;;
-addr) printf "    inet 10.0.0.7/24 brd 10.0.0.255 scope global dynamic test0\n" ;;
+  stand_in ip "case \"\$1\" in
+route) printf \"default via 192.168.0.1 dev test0 proto dhcp\\n\" ;;
+addr) printf \"    inet 10.0.0.7/24 brd 10.0.0.255 scope global dynamic test0\\n\" ;;
 *) : ;;
-esac'
+esac"
   stand_in ipconfig 'printf "10.0.0.7\n"'
-  stand_in netstat 'IFS= read -r tick <"'"${BATS_TEST_TMPDIR}"'/clock"
-case "$*" in
--ib) printf "Name Mtu Network Address Ipkts Ierrs Ibytes Opkts Oerrs Obytes Coll\ntest0 1500 <Link#12> aa:bb:cc:dd:ee:ff 2000 0 %s 1500 0 %s 0\n" "$((tick * 102400))" "$((tick * 25600))" ;;
+  stand_in netstat 'IFS= read -r tick <"'"${BATS_TEST_TMPDIR}/clock\"
+case \"\$*\" in
+-ib) printf \"Name Mtu Network Address Ipkts Ierrs Ibytes Opkts Oerrs Obytes Coll\\ntest0 1500 <Link#12> aa:bb:cc:dd:ee:ff 2000 0 %s 1500 0 %s 0\\n\" \"\$((tick * 102400))\" \"\$((tick * 25600))\" ;;
 *) : ;;
-esac'
-  stand_in cat 'case "$1" in
+esac"
+  stand_in cat "case \"\$1\" in
 /proc/net/dev)
-  IFS= read -r tick <"'"${BATS_TEST_TMPDIR}"'/clock"
-  printf "Inter-|   Receive |  Transmit\n face |bytes packets|bytes packets\n test0: %s 2000 0 0 0 0 0 0 %s 1500 0 0 0 0 0 0\n" "$((tick * 102400))" "$((tick * 25600))"
+  IFS= read -r tick <\"${BATS_TEST_TMPDIR}/clock\"
+  printf \"Inter-|   Receive |  Transmit\\n face |bytes packets|bytes packets\\n test0: %s 2000 0 0 0 0 0 0 %s 1500 0 0 0 0 0 0\\n\" \"\$((tick * 102400))\" \"\$((tick * 25600))\"
   ;;
-/proc/net/wireless) printf "Inter-| sta-|   Quality\n face | tus | link level noise\n test0: 0000   58.  -52.  -256\n" ;;
-*) exec "'"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
+/proc/net/wireless) printf \"Inter-| sta-|   Quality\\n face | tus | link level noise\\n test0: 0000   58.  -52.  -256\\n\" ;;
+*) exec \"${BATS_TEST_TMPDIR}"'/farm/cat" "$@" ;;
 esac'
   stand_in system_profiler 'printf "Wi-Fi:\n          Current Network Information:\n            Cafe #S:\n              Signal / Noise: -52 dBm / -95 dBm\n"'
   stand_in iwgetid 'printf "Cafe #S\n"'

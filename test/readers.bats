@@ -1,23 +1,22 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/network_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/network_helpers.bash"
 
 reads() {
-  lib_run network 'NETWORK_REVAMPED_IFACE='"${2:-}"'; network_revamped_read_'"$1"'; printf "[%s]\n" "${NETWORK_REVAMPED_READ}"'
+  lib_run network 'NETWORK_REVAMPED_IFACE='"${2:-}"'; network_revamped_read_'"$1""; printf \"[%s]\\n\" \"\${NETWORK_REVAMPED_READ}\""
 }
 
 clock() {
-  lib_run network 'network_revamped_clock; printf "%s %s\n" "${NETWORK_REVAMPED_MS}" "${NETWORK_REVAMPED_NOW}"'
+  lib_run network "network_revamped_clock; printf \"%s %s\\n\" \"\${NETWORK_REVAMPED_MS}\" \"\${NETWORK_REVAMPED_NOW}\""
 }
 
 iface() {
-  lib_run network "${1:-}"'network_revamped_iface; printf "[%s]\n" "${NETWORK_REVAMPED_IFACE}"'
+  lib_run network "${1:-}""network_revamped_iface; printf \"[%s]\\n\" \"\${NETWORK_REVAMPED_IFACE}\""
 }
 
 counters() {
-  lib_run network 'NETWORK_REVAMPED_IFACE='"$1"'; network_revamped_counters; printf "[%s][%s]\n" "${NETWORK_REVAMPED_RX}" "${NETWORK_REVAMPED_TX}"'
+  lib_run network 'NETWORK_REVAMPED_IFACE='"$1""; network_revamped_counters; printf \"[%s][%s]\\n\" \"\${NETWORK_REVAMPED_RX}\" \"\${NETWORK_REVAMPED_TX}\""
 }
 
 @test "readers - a date that counts nanoseconds gives the clock in milliseconds and in seconds" {
@@ -317,7 +316,7 @@ ESTAB 0 0 192.168.0.24:52001 140.82.112.26:443'
             Neighbour:
               Signal / Noise: -80 dBm / -95 dBm'
   macos
-  local script='NETWORK_REVAMPED_AIRPORT_READ=0; network_revamped_read_wifi; printf "[%s]" "${NETWORK_REVAMPED_READ}"; network_revamped_read_ssid; printf "[%s]\n" "${NETWORK_REVAMPED_READ}"'
+  local script="NETWORK_REVAMPED_AIRPORT_READ=0; network_revamped_read_wifi; printf \"[%s]\" \"\${NETWORK_REVAMPED_READ}\"; network_revamped_read_ssid; printf \"[%s]\\n\" \"\${NETWORK_REVAMPED_READ}\""
 
   # Act
   lib_run network "${script}"

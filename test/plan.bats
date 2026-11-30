@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/network_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/network_helpers.bash"
@@ -9,8 +8,8 @@ logged() {
 }
 
 other_owner() {
-  quiet sleep 'kept=$(grep -v "^@net_revamped_ticker_pid	" "'"${FAKE}"'/vars" || :)
-printf "%s\n@net_revamped_ticker_pid\tsomeone-else\n" "${kept}" | grep -v "^$" >"'"${FAKE}"'/vars.next"
+  quiet sleep "kept=\$(grep -v \"^@net_revamped_ticker_pid	\" \"""${FAKE}/vars\" || :)
+printf \"%s\\n@net_revamped_ticker_pid\\tsomeone-else\\n\" \"\${kept}\" | grep -v \"^\$\" >\"${FAKE}"'/vars.next"
 mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 }
 
@@ -71,7 +70,7 @@ wired() {
 @test "plan - the default key is left alone when something else holds it, and bound again when the binding is the plugin's own" {
   # Arrange
   printf 'bind-key    -T prefix M-e     display-message mine\n' >"${FAKE}/keys"
-  planned 'network_revamped_plan; printf "[%s]\n" "${NETWORK_REVAMPED_SKIPPED}"; '
+  planned "network_revamped_plan; printf \"[%s]\\n\" \"\${NETWORK_REVAMPED_SKIPPED}\"; "
   [[ "${output}" == "[M-e]" ]]
   printf 'bind-key -r -T prefix M-e     run-shell "/old/bin/network-revamped popup"\n' >"${FAKE}/keys"
 

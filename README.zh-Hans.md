@@ -130,7 +130,7 @@ set -g @net_revamped_online_enabled '1'
 
 ### 标签和宽度
 
-`@net_revamped_<metric>_label` 只在值不为空时，在该指标前显示一个图标或文字。把 `@net_revamped_icons` 设为 `nerd` 后，每个指标都会带上 Nerd Font 图标。单个指标的标签优先于这套图标。默认值 `ascii` 不添加标签。
+`@net_revamped_<metric>_label` 只在值不为空时，在该指标前显示一个图标或文字。把 `@net_revamped_icons` 设为 `nerd` 后，每个指标都会带上 Nerd Font 图标。单个指标的标签优先于这套图标，设为空的标签表示默认值，所以图标保留；把标签设为 `off`，就既不显示标签也不显示图标。默认值 `ascii` 不添加标签。
 
 | 指标 | `nerd` 图标 |
 |:-----|:------------|

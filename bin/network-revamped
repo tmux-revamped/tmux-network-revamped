@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 network_revamped_self="$0"
 case "${network_revamped_self}" in
 */*) ;;
-*) network_revamped_self="$(command -v -- "${network_revamped_self}")" ;;
+*) network_revamped_self="$(command -v -- "${network_revamped_self}")" || exit ;;
 esac
 network_revamped_lib="$(cd "${network_revamped_self%/*}/../lib" && pwd)" || exit 1
 
@@ -18,30 +18,30 @@ done
 
 REVAMPED_LIB="${network_revamped_lib}"
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/network.sh
-. "${REVAMPED_LIB}/network.sh"
+. "${REVAMPED_LIB}/network.sh" || exit
 
 network_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=network-revamped REVAMPED_UI_VERSION="${NETWORK_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="network throughput in the status bar"
   if [ -n "${NETWORK_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${NETWORK_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=NETWORK_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 network_revamped_usage() {
-  network_revamped_interface
+  network_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
 network_revamped_bad() {
-  network_revamped_interface
+  network_revamped_interface || return
   revamped_cli_die "$1"
 }
 
@@ -257,7 +257,7 @@ network_revamped_doctor_clock() {
 
 network_revamped_doctor_clock_coarse() {
   if revamped_has_command perl; then
-    network_revamped_doctor_clock_coarse_path=$(command -v perl)
+    network_revamped_doctor_clock_coarse_path=$(command -v perl) || return
     revamped_doctor_line clock ok "${network_revamped_doctor_clock_coarse_path}, counts milliseconds where date cannot"
     return 0
   fi
@@ -273,13 +273,12 @@ network_revamped_doctor_keys() {
 }
 
 network_revamped_doctor_settings() {
-  network_revamped_doctor_settings_rows=$(network_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  network_revamped_doctor_settings_rows=$(network_revamped_setting_rows) || return
   revamped_doctor_settings "${NETWORK_REVAMPED_KINDS}" "${network_revamped_doctor_settings_rows}"
 }
 
 network_revamped_doctor() {
-  network_revamped_plan
+  network_revamped_plan || return
   revamped_doctor_tmux
   if revamped_is_macos; then
     network_revamped_doctor_macos
@@ -288,27 +287,27 @@ network_revamped_doctor() {
   fi
   network_revamped_doctor_source ping "measures the latency when @net_revamped_ping_enabled is 1" "without it the latency stays empty"
   network_revamped_doctor_source curl "fetches the public address and tests reachability when their options are 1" "without it the public address stays empty and reachability falls back to ping"
-  network_revamped_doctor_clock
-  network_revamped_doctor_settings
+  network_revamped_doctor_clock || return
+  network_revamped_doctor_settings || return
   network_revamped_doctor_keys
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed tr date cat
-  revamped_doctor_finish
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr date cat || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 network_revamped_list() {
-  network_revamped_plan
+  network_revamped_plan || return
   if [ -n "${network_revamped_json}" ]; then
-    network_revamped_json
+    network_revamped_json || return
     return 0
   fi
   network_revamped_lines
 }
 
 network_revamped_apply_command() {
-  network_revamped_apply
-  network_revamped_apply_command_sent=$(network_revamped_bindings)
+  network_revamped_apply || return 1
+  network_revamped_apply_command_sent=$(network_revamped_bindings) || return
   case "${network_revamped_apply_command_sent}" in
   1) printf 'Applied. 1 key is bound.\n' ;;
   *) printf 'Applied. %s keys are bound.\n' "${network_revamped_apply_command_sent}" ;;
@@ -316,15 +315,15 @@ network_revamped_apply_command() {
 }
 
 network_revamped_read_all() {
-  network_revamped_load
+  network_revamped_load || return
   NETWORK_REVAMPED_WANT="${NETWORK_REVAMPED_S_published}"
   [ "$1" != all ] || NETWORK_REVAMPED_WANT="${NETWORK_REVAMPED_METRICS}"
-  network_revamped_refresh
+  network_revamped_refresh || return
   [ "${NETWORK_REVAMPED_STORED}" = 1 ] || network_revamped_bad "no tmux server is running, so the reading has nowhere to go"
 }
 
 network_revamped_refresh_command() {
-  network_revamped_read_all published
+  network_revamped_read_all published || return
   if [ -z "${NETWORK_REVAMPED_S_download}" ]; then
     printf 'Refreshed. No interface with byte counters was found.\n'
     return 0
@@ -364,16 +363,16 @@ network_revamped_card_rows() {
 }
 
 network_revamped_card() {
-  network_revamped_read_all all
+  network_revamped_read_all all || return
   network_revamped_card_rows
   network_revamped_card_closing="Read. No interface carries the default route."
   [ -z "${NETWORK_REVAMPED_IFACE}" ] || network_revamped_card_closing="Read. ${NETWORK_REVAMPED_IFACE} is the measured interface."
   if revamped_ui_out; then
-    printf 'Reading\tValue\n%s' "${NETWORK_REVAMPED_CARD}" | revamped_ui_table
-    revamped_ui_done "${network_revamped_card_closing}"
+    printf 'Reading\tValue\n%s' "${NETWORK_REVAMPED_CARD}" | revamped_ui_table || return
+    revamped_ui_done "${network_revamped_card_closing}" || return
     return 0
   fi
-  printf '%s' "${NETWORK_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-18s %s\n", $1, $2 }'
+  printf '%s' "${NETWORK_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-18s %s\n", $1, $2 }' || return
   printf '%s\n' "${network_revamped_card_closing}"
 }
 
@@ -385,21 +384,19 @@ network_revamped_status_command() {
 }
 
 network_revamped_status_refused() {
-  [ -n "$1" ] || network_revamped_usage "no placeholder given"
+  [ -n "$1" ] || network_revamped_usage "no placeholder given" || return
   network_revamped_bad "status must be download, upload, speed, fg_color, bg_color, vpn, vpn_name, ip, wifi, ssid, connections, ping, public_ip or online, got: $1"
 }
 
 network_revamped_daemon_command() {
-  set +e
   network_revamped_daemon
   network_revamped_daemon_command_ended=$?
-  set -e
   [ "${network_revamped_daemon_command_ended}" -ne 0 ] || exec "${network_revamped_self}" daemon
 }
 
 network_revamped_start_menu() {
-  revamped_cli_require_terminal
-  network_revamped_start_menu_choice=$(revamped_cli_menu "Show the network now" "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  network_revamped_start_menu_choice=$(revamped_cli_menu "Show the network now" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${network_revamped_start_menu_choice}" in
   "Show the network now") network_revamped_card ;;
   "List the bindings") network_revamped_list ;;
@@ -424,18 +421,18 @@ network_revamped_dispatch() {
 
 network_revamped_known() {
   [ "$1" != --theme ] || return 0
-  network_revamped_known_name=$(network_revamped_setting_name "$1")
+  network_revamped_known_name=$(network_revamped_setting_name "$1") || return
   [ -n "${network_revamped_known_name}" ] || network_revamped_usage "unknown option '$1'"
 }
 
 network_revamped_set() {
-  network_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  network_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "NETWORK_REVAMPED_${network_revamped_set_upper}=$2"
 }
 
 network_revamped_option() {
-  network_revamped_option_name=$(network_revamped_setting_name "$1")
-  [ -n "${network_revamped_option_name}" ] || network_revamped_usage "unknown option '$1'"
+  network_revamped_option_name=$(network_revamped_setting_name "$1") || return
+  [ -n "${network_revamped_option_name}" ] || network_revamped_usage "unknown option '$1'" || return
   network_revamped_set "${network_revamped_option_name}" "$2"
 }
 
@@ -447,26 +444,26 @@ network_revamped_check_switch() {
 }
 
 network_revamped_check_numbers() {
-  network_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^NETWORK_REVAMPED_(INTERVAL|[A-Z_]+_INTERVAL|[A-Z_]+_WIDTH|[A-Z_]+_THRESH)$/ && $1 != "NETWORK_REVAMPED_FIXED_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 18)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }')
+  network_revamped_check_numbers_bad=$(env | awk -F '=' -v names="${NETWORK_REVAMPED_NAMES}" 'BEGIN { count = split(names, list, " "); for (i = 1; i <= count; i++) { known["NETWORK_REVAMPED_" toupper(list[i])] = 1 } } ($1 in known) && $1 ~ /^NETWORK_REVAMPED_(INTERVAL|[A-Z_]+_INTERVAL|[A-Z_]+_WIDTH|[A-Z_]+_THRESH)$/ && $1 != "NETWORK_REVAMPED_FIXED_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 18)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
   [ -z "${network_revamped_check_numbers_bad}" ] || network_revamped_bad "--${network_revamped_check_numbers_bad%%=*} must be a whole number, got: ${network_revamped_check_numbers_bad#*=}"
 }
 
 network_revamped_check_choices() {
   case "${NETWORK_REVAMPED_PRECISION-1}" in
   [0-9]) : ;;
-  *) network_revamped_bad "--precision must be a digit from 0 to 9, got: ${NETWORK_REVAMPED_PRECISION}" ;;
+  *) network_revamped_bad "--precision must be a digit from 0 to 9, got: ${NETWORK_REVAMPED_PRECISION}" || return ;;
   esac
   case "${NETWORK_REVAMPED_SMOOTHING-0}" in
   [0-9] | [1-9][0-9]) : ;;
-  *) network_revamped_bad "--smoothing must be a whole number from 0 to 99, got: ${NETWORK_REVAMPED_SMOOTHING}" ;;
+  *) network_revamped_bad "--smoothing must be a whole number from 0 to 99, got: ${NETWORK_REVAMPED_SMOOTHING}" || return ;;
   esac
   case "${NETWORK_REVAMPED_ICONS-ascii}" in
   ascii | nerd) : ;;
-  *) network_revamped_bad "--icons must be ascii or nerd, got: ${NETWORK_REVAMPED_ICONS}" ;;
+  *) network_revamped_bad "--icons must be ascii or nerd, got: ${NETWORK_REVAMPED_ICONS}" || return ;;
   esac
   case "${NETWORK_REVAMPED_FIXED_WIDTH-off}" in
   on | off) : ;;
-  *) network_revamped_bad "--fixed-width must be on or off, got: ${NETWORK_REVAMPED_FIXED_WIDTH}" ;;
+  *) network_revamped_bad "--fixed-width must be on or off, got: ${NETWORK_REVAMPED_FIXED_WIDTH}" || return ;;
   esac
   case "${NETWORK_REVAMPED_RENDER-jobs}" in
   jobs | options) return 0 ;;
@@ -475,10 +472,10 @@ network_revamped_check_choices() {
 }
 
 network_revamped_check() {
-  network_revamped_check_numbers
-  network_revamped_check_switch ping-enabled "${NETWORK_REVAMPED_PING_ENABLED-0}"
-  network_revamped_check_switch public-ip-enabled "${NETWORK_REVAMPED_PUBLIC_IP_ENABLED-0}"
-  network_revamped_check_switch online-enabled "${NETWORK_REVAMPED_ONLINE_ENABLED-0}"
+  network_revamped_check_numbers || return
+  network_revamped_check_switch ping-enabled "${NETWORK_REVAMPED_PING_ENABLED-0}" || return
+  network_revamped_check_switch public-ip-enabled "${NETWORK_REVAMPED_PUBLIC_IP_ENABLED-0}" || return
+  network_revamped_check_switch online-enabled "${NETWORK_REVAMPED_ONLINE_ENABLED-0}" || return
   network_revamped_check_choices
 }
 
@@ -494,38 +491,38 @@ network_revamped_main() {
     0:--json) network_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${network_revamped_arg}" ;;
     0:--theme=*) network_revamped_theme="${network_revamped_arg#--theme=}" ;;
-    0:--*=*) network_revamped_option "${network_revamped_arg%%=*}" "${network_revamped_arg#*=}" ;;
+    0:--*=*) network_revamped_option "${network_revamped_arg%%=*}" "${network_revamped_arg#*=}" || return ;;
     0:--*)
-      network_revamped_known "${network_revamped_arg}"
-      [ "${network_revamped_left}" -gt 0 ] || network_revamped_usage "option '${network_revamped_arg}' needs a value"
+      network_revamped_known "${network_revamped_arg}" || return
+      [ "${network_revamped_left}" -gt 0 ] || network_revamped_usage "option '${network_revamped_arg}' needs a value" || return
       if [ "${network_revamped_arg}" = --theme ]; then
         network_revamped_theme="$1"
       else
-        network_revamped_option "${network_revamped_arg}" "$1"
+        network_revamped_option "${network_revamped_arg}" "$1" || return
       fi
       shift
       network_revamped_left=$((network_revamped_left - 1))
       ;;
-    0:-?*) network_revamped_usage "unknown option '${network_revamped_arg}'" ;;
+    0:-?*) network_revamped_usage "unknown option '${network_revamped_arg}'" || return ;;
     *) set -- "$@" "${network_revamped_arg}" ;;
     esac
   done
-  network_revamped_check
+  network_revamped_check || return
   network_revamped_run "${network_revamped_theme}" "$@"
 }
 
 network_revamped_run() {
   network_revamped_run_theme="$1"
   shift
-  [ -z "${network_revamped_json}" ] || [ "${1:-}" = list ] || network_revamped_usage "option '--json' works only with list"
+  [ -z "${network_revamped_json}" ] || [ "${1:-}" = list ] || network_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) network_revamped_apply ;;
   status) network_revamped_status_command "${2:-}" ;;
   popup) network_revamped_popup ;;
   daemon) network_revamped_daemon_command ;;
   *)
-    network_revamped_interface
-    revamped_cli_start "${network_revamped_run_theme}"
+    network_revamped_interface || return
+    revamped_cli_start "${network_revamped_run_theme}" || return
     network_revamped_dispatch "$@"
     ;;
   esac

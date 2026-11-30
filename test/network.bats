@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/network_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/network_helpers.bash"
@@ -25,7 +24,7 @@ wired() {
 
 @test "network - a rate is the bytes moved over the milliseconds passed, and zero when a number is missing or the counter went back" {
   # Arrange
-  local script='for args in "5200000 5000000 2000" "5000000 5200000 2000" "5200000 5000000 0" "x 5000000 2000" "5200000 x 2000" "5200000 5000000 x"; do network_revamped_rate ${args}; printf "[%s]" "${NETWORK_REVAMPED_RATE}"; done'
+  local script="for args in \"5200000 5000000 2000\" \"5000000 5200000 2000\" \"5200000 5000000 0\" \"x 5000000 2000\" \"5200000 x 2000\" \"5200000 5000000 x\"; do network_revamped_rate \${args}; printf \"[%s]\" \"\${NETWORK_REVAMPED_RATE}\"; done"
 
   # Act
   lib_run network "${script}"
@@ -36,7 +35,7 @@ wired() {
 
 @test "network - a smoothing weight written with leading zeros is read as a decimal number" {
   # Arrange
-  local script='for weight in 05 08 050 00 0100; do NETWORK_REVAMPED_S_smoothing="${weight}"; network_revamped_smooth 3000 1000; printf "[%s]" "${NETWORK_REVAMPED_SMOOTH}"; done'
+  local script="for weight in 05 08 050 00 0100; do NETWORK_REVAMPED_S_smoothing=\"\${weight}\"; network_revamped_smooth 3000 1000; printf \"[%s]\" \"\${NETWORK_REVAMPED_SMOOTH}\"; done"
 
   # Act
   lib_run network "${script}"
@@ -47,7 +46,7 @@ wired() {
 
 @test "network - smoothing keeps its percent of the previous rate, and zero, a hundred, junk or no previous rate keep the sample" {
   # Arrange
-  local script='for weight in 50 25 0 100 x; do NETWORK_REVAMPED_S_smoothing="${weight}"; network_revamped_smooth 3000 1000; printf "[%s]" "${NETWORK_REVAMPED_SMOOTH}"; done; NETWORK_REVAMPED_S_smoothing=50; network_revamped_smooth 3000 ""; printf "[%s]" "${NETWORK_REVAMPED_SMOOTH}"'
+  local script="for weight in 50 25 0 100 x; do NETWORK_REVAMPED_S_smoothing=\"\${weight}\"; network_revamped_smooth 3000 1000; printf \"[%s]\" \"\${NETWORK_REVAMPED_SMOOTH}\"; done; NETWORK_REVAMPED_S_smoothing=50; network_revamped_smooth 3000 \"\"; printf \"[%s]\" \"\${NETWORK_REVAMPED_SMOOTH}\""
 
   # Act
   lib_run network "${script}"
@@ -69,7 +68,7 @@ wired() {
 
 @test "network - a precision that is not one digit means one decimal place" {
   # Arrange
-  local script='for precision in 0 3 9 10 x ""; do NETWORK_REVAMPED_S_precision="${precision}"; network_revamped_precision; printf "[%s]" "${NETWORK_REVAMPED_PLACES}"; done'
+  local script="for precision in 0 3 9 10 x \"\"; do NETWORK_REVAMPED_S_precision=\"\${precision}\"; network_revamped_precision; printf \"[%s]\" \"\${NETWORK_REVAMPED_PLACES}\"; done"
 
   # Act
   lib_run network "${script}"
@@ -284,7 +283,7 @@ wired() {
 @test "network - with no sample stored the rates, the speed and the colours print nothing" {
   # Arrange
   option low_fg_color '#[fg=green]'
-  local script='network_revamped_load; for metric in download upload speed fg_color bg_color; do network_revamped_show "${metric}"; done; printf "[end]\n"'
+  local script="network_revamped_load; for metric in download upload speed fg_color bg_color; do network_revamped_show \"\${metric}\"; done; printf \"[end]\\n\""
 
   # Act
   lib_run network "${script}"
@@ -301,7 +300,7 @@ wired() {
   option low_bg_color '#[bg=black]'
   option medium_bg_color '#[bg=blue]'
   option high_bg_color '#[bg=white]'
-  local script='network_revamped_load; for total in 1536 204800 2097152; do NETWORK_REVAMPED_S_total="${total}"; network_revamped_show fg_color; network_revamped_show bg_color; done'
+  local script="network_revamped_load; for total in 1536 204800 2097152; do NETWORK_REVAMPED_S_total=\"\${total}\"; network_revamped_show fg_color; network_revamped_show bg_color; done"
 
   # Act
   lib_run network "${script}"
@@ -317,7 +316,7 @@ wired() {
   option high_fg_color high
   option medium_thresh 1
   option high_thresh 4
-  local script='network_revamped_load; for total in 1000 1536 4096; do NETWORK_REVAMPED_S_total="${total}"; network_revamped_show fg_color; done; NETWORK_REVAMPED_S_medium_thresh=x; NETWORK_REVAMPED_S_high_thresh=y; for total in 4096 204800 2097152; do NETWORK_REVAMPED_S_total="${total}"; network_revamped_show fg_color; done'
+  local script="network_revamped_load; for total in 1000 1536 4096; do NETWORK_REVAMPED_S_total=\"\${total}\"; network_revamped_show fg_color; done; NETWORK_REVAMPED_S_medium_thresh=x; NETWORK_REVAMPED_S_high_thresh=y; for total in 4096 204800 2097152; do NETWORK_REVAMPED_S_total=\"\${total}\"; network_revamped_show fg_color; done"
 
   # Act
   lib_run network "${script}"
@@ -332,7 +331,7 @@ wired() {
   option vpn_name 'Office #1'
   option ip '10.0.0.7'
   option ssid 'Cafe #5'
-  local script='network_revamped_load; for metric in vpn vpn_name ip ssid; do network_revamped_show "${metric}"; done'
+  local script="network_revamped_load; for metric in vpn vpn_name ip ssid; do network_revamped_show \"\${metric}\"; done"
 
   # Act
   lib_run network "${script}"
@@ -372,7 +371,7 @@ wired() {
 
 @test "network - a probe with nothing stored prints nothing" {
   # Arrange
-  local script='network_revamped_load; for metric in vpn vpn_name ip wifi ssid connections ping public_ip online; do network_revamped_show "${metric}"; done; printf "[end]\n"'
+  local script="network_revamped_load; for metric in vpn vpn_name ip wifi ssid connections ping public_ip online; do network_revamped_show \"\${metric}\"; done; printf \"[end]\\n\""
 
   # Act
   lib_run network "${script}"
@@ -447,7 +446,7 @@ wired() {
   option ping 12
   option public_ip 140.82.112.25
   option online up
-  local script='network_revamped_load; for metric in download upload speed vpn vpn_name ip wifi ssid connections ping public_ip online; do network_revamped_show "${metric}"; done'
+  local script="network_revamped_load; for metric in download upload speed vpn vpn_name ip wifi ssid connections ping public_ip online; do network_revamped_show \"\${metric}\"; done"
 
   # Act
   lib_run network "${script}"
@@ -482,6 +481,20 @@ wired() {
   [[ "${lines[0]}" == "D: 1.0KB/s" ]]
   [[ "${lines[1]}" == $'\xf3\xb0\x95\x92 512B/s' ]]
   [[ "${lines[2]}" == $'\xf3\xb0\x93\xa2 1.0KB/s 512B/s' ]]
+}
+
+@test "network - in the nerd set a label set to off prints the value with no label and no glyph" {
+  # Arrange
+  sampled
+  option icons nerd
+  option download_label off
+  local script='network_revamped_load; network_revamped_show download'
+
+  # Act
+  lib_run network "${script}"
+
+  # Assert
+  [[ "${output}" == "1.0KB/s" ]]
 }
 
 @test "network - the plain set labels nothing" {
@@ -709,7 +722,7 @@ wired() {
 
 @test "network - a tmux version is read out of its banner and compared part by part" {
   # Arrange
-  local script='for banner in "tmux 3.6a" "tmux next-3.7" "nonsense"; do printf "[%s]" "$(network_revamped_parse_version "${banner}")"; done; for pair in "3.6 3.2" "3.2 3.2" "3.1 3.2" "4.0 3.2" "2.9 3.2" " 3.2" "x 3.2"; do if network_revamped_version_ge ${pair}; then printf y; else printf n; fi; done'
+  local script="for banner in \"tmux 3.6a\" \"tmux next-3.7\" \"nonsense\"; do printf \"[%s]\" \"\$(network_revamped_parse_version \"\${banner}\")\"; done; for pair in \"3.6 3.2\" \"3.2 3.2\" \"3.1 3.2\" \"4.0 3.2\" \"2.9 3.2\" \" 3.2\" \"x 3.2\"; do if network_revamped_version_ge \${pair}; then printf y; else printf n; fi; done"
 
   # Act
   lib_run network "${script}"

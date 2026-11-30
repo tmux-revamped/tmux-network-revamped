@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${NETWORK_REVAMPED_STATE_LOADED:-}" ] && return 0
 NETWORK_REVAMPED_STATE_LOADED=1
@@ -201,7 +200,6 @@ NETWORK_REVAMPED_GLYPH=''
 NETWORK_REVAMPED_NATURAL=0
 NETWORK_REVAMPED_CARD=''
 REVAMPED_CACHE_PREFIX=net_revamped
-REVAMPED_LOG_NS=network-revamped
 NETWORK_REVAMPED_KINDS='interval	number
 vpn_interval	number
 vpn_name_interval	number
