@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/tmux-revamped/tmux-network-revamped/compare/v2.0.0...v2.0.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([e24de50](https://github.com/tmux-revamped/tmux-network-revamped/commit/e24de50edf950f5b117d3a7c9e7e9e91497230e2))
+
 # [2.0.0](https://github.com/tmux-revamped/tmux-network-revamped/compare/v1.5.0...v2.0.0) (2026-11-19)
 
 
