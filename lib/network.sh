@@ -189,7 +189,8 @@ network_revamped_job_quote() {
 }
 
 network_revamped_carried() {
-  network_revamped_carried_set=$(env | sed -n 's/^NETWORK_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  network_revamped_carried_env=$(env) || network_revamped_carried_env=""
+  network_revamped_carried_set=$(printf '%s\n' "${network_revamped_carried_env}" | sed -n 's/^NETWORK_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${network_revamped_carried_set}" ] || return 0
   printf '%s\n' "${network_revamped_carried_set}" | NETWORK_REVAMPED_WANTED="${NETWORK_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["NETWORK_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -225,7 +226,8 @@ EOF
 }
 
 network_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  network_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || network_revamped_held_keys=""
+  printf '%s' "${network_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
@@ -300,11 +302,13 @@ network_revamped_clock_coarse() {
 }
 
 network_revamped_route_macos() {
-  route -n get default 2>/dev/null | awk '/interface:/ { print $2; exit }'
+  network_revamped_route_macos_raw=$(route -n get default 2>/dev/null) || network_revamped_route_macos_raw=""
+  printf '%s\n' "${network_revamped_route_macos_raw}" | awk '/interface:/ { print $2; exit }'
 }
 
 network_revamped_route_linux() {
-  ip route show default 2>/dev/null | awk '{ for (i = 1; i < NF; i++) { if ($i == "dev") { print $(i + 1); exit } } }'
+  network_revamped_route_linux_raw=$(ip route show default 2>/dev/null) || network_revamped_route_linux_raw=""
+  printf '%s\n' "${network_revamped_route_linux_raw}" | awk '{ for (i = 1; i < NF; i++) { if ($i == "dev") { print $(i + 1); exit } } }'
 }
 
 network_revamped_iface() {
