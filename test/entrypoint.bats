@@ -41,6 +41,28 @@ everything() {
   wait_for host_shows "100.0KB/s 25.0KB/s end"
 }
 
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  stand_in curl 'exit 0'
+  tmux set-option -g @net_revamped_online_enabled 1
+  tmux set-option -g status-right '[#{net_speed}][#{net_online}][#{net_ssid}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[100.0KB/s 25.0KB/s][on][Cafe #S]' 150 '[100.0KB/s 25.0KB/s][on][]' 90 '[100.0KB/s 25.0KB/s][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
 @test "entrypoint - loading twice changes nothing" {
   # Arrange
   local before after
@@ -58,6 +80,7 @@ everything() {
 
 @test "entrypoint - a Wi-Fi name that holds a tmux format is shown as text" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{net_ssid} #{net_wifi} end'
 
   # Act
@@ -71,6 +94,7 @@ everything() {
   # Arrange
   tmux set-option -g @net_revamped_icons nerd
   tmux set-option -g @net_revamped_ssid_label ''
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{net_ssid} #{net_wifi} end'
 
   # Act
@@ -155,6 +179,7 @@ everything() {
     *) tmux set-option -g "@net_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @net_revamped_render options
   tmux set-option -g status-right '#{net_download} end'
 
@@ -165,7 +190,7 @@ everything() {
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@net_revamped_out_download} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@net_revamped_out_download},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {

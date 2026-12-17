@@ -87,6 +87,7 @@ wired() {
   tool=$(tool_path)
   option popup_key off
   var status-right '#{net_fg_color}#{net_speed}#[default] #{net_vpn_name} #{net_vpn}'
+  var @revamped_breakpoints off
   var status-left '#{net_ip} #S'
 
   # Act
@@ -104,6 +105,7 @@ wired() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{net_download}#{net_upload}#{net_bg_color}#{net_wifi}#{net_ssid}#{net_connections}#{net_ping}#{net_public_ip}#{net_online}'
 
   # Act
@@ -128,10 +130,42 @@ wired() {
   [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status speed)\\;" ]]
 }
 
+@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option popup_key off
+  var status-right '#{net_speed} #{net_ping} #{net_ssid}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status speed) #{?#{e|>=:#{client_width},200},#(${tool} status ping),#{?#{e|>=:#{client_width},120},#(${tool} status ping),}} #{?#{e|>=:#{client_width},200},#(${tool} status ssid),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[1]}" == "set-option -gq @net_revamped_published speed ssid ping" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
+  # Arrange
+  option popup_key off
+  option render options
+  option medium all
+  option compact ssid
+  var @revamped_breakpoints '80 100'
+  var status-right '#{net_speed}#{net_ssid}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@net_revamped_out_speed},#{?#{e|>=:#{client_width},80},#{E:@net_revamped_out_speed},}}#{E:@net_revamped_out_ssid}" ]]
+}
+
 @test "plan - in options mode each placeholder becomes a read of the option the daemon fills" {
   # Arrange
   option popup_key off
   option render options
+  var @revamped_breakpoints off
   var status-right '#{net_fg_color}#{net_speed} | #{net_ip}'
 
   # Act

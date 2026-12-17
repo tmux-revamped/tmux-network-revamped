@@ -9,6 +9,8 @@ interval	2
 precision	1
 smoothing	0
 render	jobs
+medium	download upload speed fg_color bg_color vpn ping online
+compact	download upload speed fg_color bg_color
 ping_enabled	0
 public_ip_enabled	0
 online_enabled	0
@@ -60,7 +62,7 @@ high_fg_color
 low_bg_color
 medium_bg_color
 high_bg_color'
-NETWORK_REVAMPED_NAMES='popup_key interface interval precision smoothing render ping_enabled public_ip_enabled online_enabled vpn_interval vpn_name_interval ip_interval connections_interval wifi_interval ssid_interval online_interval ping_interval public_ip_interval speed_format ping_format wifi_format online_up_text online_down_text icons fixed_width download_label upload_label speed_label vpn_label vpn_name_label ip_label wifi_label ssid_label connections_label ping_label public_ip_label online_label download_width upload_width speed_width vpn_width vpn_name_width ip_width wifi_width ssid_width connections_width ping_width public_ip_width online_width medium_thresh high_thresh low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color'
+NETWORK_REVAMPED_NAMES='popup_key interface interval precision smoothing render medium compact ping_enabled public_ip_enabled online_enabled vpn_interval vpn_name_interval ip_interval connections_interval wifi_interval ssid_interval online_interval ping_interval public_ip_interval speed_format ping_format wifi_format online_up_text online_down_text icons fixed_width download_label upload_label speed_label vpn_label vpn_name_label ip_label wifi_label ssid_label connections_label ping_label public_ip_label online_label download_width upload_width speed_width vpn_width vpn_name_width ip_width wifi_width ssid_width connections_width ping_width public_ip_width online_width medium_thresh high_thresh low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color'
 NETWORK_REVAMPED_CARRIED='interface interval precision smoothing render ping_enabled public_ip_enabled online_enabled vpn_interval vpn_name_interval ip_interval connections_interval wifi_interval ssid_interval online_interval ping_interval public_ip_interval speed_format ping_format wifi_format online_up_text online_down_text icons fixed_width download_label upload_label speed_label vpn_label vpn_name_label ip_label wifi_label ssid_label connections_label ping_label public_ip_label online_label download_width upload_width speed_width vpn_width vpn_name_width ip_width wifi_width ssid_width connections_width ping_width public_ip_width online_width medium_thresh high_thresh low_fg_color medium_fg_color high_fg_color low_bg_color medium_bg_color high_bg_color'
 NETWORK_REVAMPED_LIVE='download upload total down_smooth up_smooth sample_ms rx_raw tx_raw download_ts download_lock download_lock_ts vpn vpn_ts vpn_name vpn_name_ts ip ip_ts connections connections_ts wifi wifi_ts ssid ssid_ts ping ping_ts public_ip public_ip_ts online online_ts published'
 NETWORK_REVAMPED_S_popup_key='M-e'
@@ -69,6 +71,9 @@ NETWORK_REVAMPED_S_interval='2'
 NETWORK_REVAMPED_S_precision='1'
 NETWORK_REVAMPED_S_smoothing='0'
 NETWORK_REVAMPED_S_render='jobs'
+NETWORK_REVAMPED_S_medium='download upload speed fg_color bg_color vpn ping online'
+NETWORK_REVAMPED_S_compact='download upload speed fg_color bg_color'
+NETWORK_REVAMPED_S_breakpoints=''
 NETWORK_REVAMPED_S_ping_enabled='0'
 NETWORK_REVAMPED_S_public_ip_enabled='0'
 NETWORK_REVAMPED_S_online_enabled='0'

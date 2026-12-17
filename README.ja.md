@@ -156,6 +156,15 @@ set -g @net_revamped_render 'options'
 set -g @net_revamped_fixed_width 'on'
 ```
 
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@net_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@net_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @net_revamped_compact 'speed fg_color'
+```
+
 ### 段階ごとの色
 
 段階のスタイルは既定では空なので、設定するまで `#{net_fg_color}` と `#{net_bg_color}` は何も出力しません。以下の配色は、通信量の少ない段階を緑、中程度を黄、多い段階を赤に対応させています。
@@ -198,6 +207,9 @@ set -g @net_revamped_fixed_width 'on'
 | `@net_revamped_precision` | `1` | 速度の小数点以下の桁数。`0` から `9`。丸めて 1000 以上になると、TB/s まで単位を 1 つ上げます |
 | `@net_revamped_smoothing` | `0` | 移動平均で前回の速度に与える重みのパーセント。`1` から `99`。`0` なら各計測値をそのまま表示します |
 | `@net_revamped_render` | `jobs` | `options` にすると `#()` を実行せず、公開されたオプションを読み取ります |
+| `@net_revamped_medium` | `download upload speed fg_color bg_color vpn ping online` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@net_revamped_compact` | `download upload speed fg_color bg_color` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 
 ### プローブ
 

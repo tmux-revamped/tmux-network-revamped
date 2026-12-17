@@ -24,6 +24,8 @@ _network_revamped() {
     '--precision[decimal places of a rate]:value:(0 1 2 3 4 5 6 7 8 9)' \
     '--smoothing[percent of the previous rate kept]:value:' \
     '--render[jobs or options]:value:(jobs options)' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '--ping-enabled[turn the ping probe on]:value:(0 1)' \
     '--public-ip-enabled[turn the public address probe on]:value:(0 1)' \
     '--online-enabled[turn the reachability probe on]:value:(0 1)' \

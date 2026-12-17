@@ -77,6 +77,8 @@ sampling:
   --smoothing PERCENT        weight of the previous rate in a moving
                              average, 1 to 99; 0 shows each sample
   --render MODE              jobs or options
+  --medium NAMES             placeholders a medium-width client shows
+  --compact NAMES            placeholders a narrow client shows
 
 probes:
   --ping-enabled 0|1         1 pings 8.8.8.8
@@ -130,6 +132,16 @@ tmux options:
   @net_revamped_smoothing            percent of the previous rate kept
                                      (default 0)
   @net_revamped_render               jobs or options (default jobs)
+  @net_revamped_medium               placeholders a client between the two
+                                     breakpoints shows (default download
+                                     upload speed fg_color bg_color vpn
+                                     ping online)
+  @net_revamped_compact              placeholders a client below the lower
+                                     breakpoint shows (default download
+                                     upload speed fg_color bg_color)
+  @revamped_breakpoints              the two widths in columns that pick
+                                     the full, medium and compact forms,
+                                     shared by the family (default 120 200)
   @net_revamped_ping_enabled         1 turns the ping probe on (default 0)
   @net_revamped_public_ip_enabled    1 turns the public address probe on
                                      (default 0)
@@ -181,7 +193,11 @@ notes:
   once, and starts one background sample when the rates are older than the
   interval. A probe runs only for a placeholder the status line uses. With
   --render options each placeholder reads a tmux option that a background
-  process fills on every tick, so a status refresh starts no process.
+  process fills on every tick, so a status refresh starts no process. A
+  client narrower than the higher breakpoint shows only the placeholders
+  --medium names, and one narrower than the lower breakpoint only those
+  --compact names; all keeps every one, off none, and @revamped_breakpoints
+  off shows every placeholder at any width.
 
 examples:
   network-revamped status speed

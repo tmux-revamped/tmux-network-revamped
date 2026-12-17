@@ -17,7 +17,7 @@ NETWORK_REVAMPED_NETWORK_LOADED=1
 . "${REVAMPED_LIB}/ticker.sh"
 
 network_revamped_format() {
-  printf '%s\n' "${NETWORK_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${NETWORK_REVAMPED_LIVE}" '{ printf "%s#{@net_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@net_revamped_%s}", name[i] } }'
+  printf '%s\n' "${NETWORK_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${NETWORK_REVAMPED_LIVE}" '{ printf "%s#{@net_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@net_revamped_%s}", name[i] }; printf "\t#{@revamped_breakpoints}" }'
 }
 
 network_revamped_resolve() {
@@ -36,6 +36,7 @@ network_revamped_resolve() {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
+      print "breakpoints\t" given[count + extra + 1]
     }
   '
 }
@@ -823,26 +824,12 @@ network_revamped_plan_keys() {
 }
 
 network_revamped_replaced() {
-  printf '%s\n' "$1" | NETWORK_REVAMPED_PUT="${NETWORK_REVAMPED_JOB}" awk -v mode="${NETWORK_REVAMPED_S_render}" -v kinds="${NETWORK_REVAMPED_METRICS}" '
-    BEGIN {
-      command = ENVIRON["NETWORK_REVAMPED_PUT"]
-      count = split(kinds, kind, " ")
-    }
-    {
-      line = $0
-      for (i = 1; i <= count; i++) {
-        holder = "#{net_" kind[i] "}"
-        target = (mode == "options") ? "#{E:@net_revamped_out_" kind[i] "}" : "#(" command " status " kind[i] ")"
-        done = ""
-        while ((at = index(line, holder)) > 0) {
-          done = done substr(line, 1, at - 1) target
-          line = substr(line, at + length(holder))
-        }
-        line = done line
-      }
-      print line
-    }
-  '
+  revamped_publish_breakpoints "${NETWORK_REVAMPED_S_breakpoints}"
+  if [ "${NETWORK_REVAMPED_S_render}" = options ]; then
+    revamped_publish_placeholders "$1" '#{net_' "${NETWORK_REVAMPED_METRICS}" '#{E:@net_revamped_out_' '}' "${NETWORK_REVAMPED_S_medium}" "${NETWORK_REVAMPED_S_compact}"
+    return
+  fi
+  revamped_publish_placeholders "$1" '#{net_' "${NETWORK_REVAMPED_METRICS}" "#(${NETWORK_REVAMPED_JOB} status " ')' "${NETWORK_REVAMPED_S_medium}" "${NETWORK_REVAMPED_S_compact}"
 }
 
 network_revamped_used() {

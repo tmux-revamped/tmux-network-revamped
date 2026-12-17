@@ -156,6 +156,15 @@ set -g @net_revamped_render 'options'
 set -g @net_revamped_fixed_width 'on'
 ```
 
+### 狀態列寬度
+
+較窄的用戶端只保留表示主要數值的佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@net_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@net_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @net_revamped_compact 'speed fg_color'
+```
+
 ### 級別顏色
 
 級別樣式預設為空，所以設定之前，`#{net_fg_color}` 和 `#{net_bg_color}` 不會輸出任何內容。以下配色將低流量對應綠色，中等對應黃色，高流量對應紅色：
@@ -198,6 +207,9 @@ set -g @net_revamped_fixed_width 'on'
 | `@net_revamped_precision` | `1` | 速率的小數位數，`0` 至 `9`；四捨五入後達 1000 或以上時進一個單位，最高至 TB/s |
 | `@net_revamped_smoothing` | `0` | 移動平均中上一次速率所佔的百分比權重，`1` 至 `99`；`0` 顯示每次取樣的原值 |
 | `@net_revamped_render` | `jobs` | 設為 `options` 時讀取已發佈的選項，而不執行 `#()` 呼叫 |
+| `@net_revamped_medium` | `download upload speed fg_color bg_color vpn ping online` | 寬度在兩個斷點之間的用戶端顯示的佔位符，或 `all`、`off` |
+| `@net_revamped_compact` | `download upload speed fg_color bg_color` | 比較小的斷點更窄的用戶端顯示的佔位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 選擇完整、中等和精簡形式的兩個寬度（列數），整個系列共用；`off` 保持完整形式 |
 
 ### 探測
 

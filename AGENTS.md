@@ -31,6 +31,7 @@ Guidance for anyone, human or agent, changing tmux-network-revamped. What it is 
 
 - `apply` reads every setting and the stored reading with one `tmux display-message` call and one `env` read, reads the prefix table once, and sends the binding and the replaced status strings in one tmux call. When that call fails, it sends each command alone and `apply` exits 1.
 - In `jobs` mode each placeholder in `status-left` or `status-right` becomes `#(<tool> status <name>)`, with the tool's path quoted for a shell and every `#` and `%` doubled, since tmux reads the status line both as a format and as a time format. In `options` mode it becomes `#{E:@net_revamped_out_<name>}`, `apply` starts the daemon, and a status refresh starts no process. A string already rewritten is not written again, and the names it uses stay in `@net_revamped_published`, so loading twice changes nothing.
+- Each placeholder that `@net_revamped_medium` or `@net_revamped_compact` drops is wrapped, through `revamped_publish_placeholders`, in the `#{client_width}` conditional of the shared `@revamped_breakpoints`, which `apply` reads in the same `display-message` call; one every tier keeps is written bare. The defaults keep the download and upload rates, the speed and every colour placeholder at every width, and the VPN link, the ping and the reachability at the medium one.
 - `status` makes one tmux read and one `date` call, and prints the stored reading at once. Only when the rates are older than `@net_revamped_interval`, and no sample is under way, does it start one in the background through the shared cache module.
 - A sample reads the clock, the interface and its counters, runs the probes that are due, and writes everything in one tmux call. A probe runs only for a placeholder in `@net_revamped_published`, or the one `status` was asked for; `card` runs them all.
 - The daemon is the shared ticker: it claims `@net_revamped_ticker_pid`, samples and publishes every name in `@net_revamped_published` in one tmux call per tick, sleeps for the interval, and ends when another process holds the claim or the server is gone. At the ticker's tick cap it starts itself again.
@@ -56,6 +57,7 @@ Guidance for anyone, human or agent, changing tmux-network-revamped. What it is 
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-17:
+As of 2026-12-17:
 
+- No screen records the medium and compact forms a narrower client draws yet.
 - No `@net_revamped_notify` for offline, a captive portal or packet loss over the critical level yet.

@@ -156,6 +156,15 @@ set -g @net_revamped_render 'options'
 set -g @net_revamped_fixed_width 'on'
 ```
 
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@net_revamped_medium` names; below the lower one, only those `@net_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @net_revamped_compact 'speed fg_color'
+```
+
 ### Tier colors
 
 The tier styles are empty by default, so `#{net_fg_color}` and `#{net_bg_color}` print nothing until you set them. These palettes map low traffic to green, medium to yellow and high to red:
@@ -198,6 +207,9 @@ Every option is also a command option with dashes, such as `--precision 2`, and 
 | `@net_revamped_precision` | `1` | Decimal places for rates, `0` to `9`; a rate that rounds to 1000 or more moves up a unit, through TB/s |
 | `@net_revamped_smoothing` | `0` | Weight in percent, `1` to `99`, of the previous rate in a moving average; `0` shows each sample |
 | `@net_revamped_render` | `jobs` | `options` reads published options instead of running `#()` calls |
+| `@net_revamped_medium` | `download upload speed fg_color bg_color vpn ping online` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@net_revamped_compact` | `download upload speed fg_color bg_color` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 
 ### Probes
 
