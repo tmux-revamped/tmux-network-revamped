@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-network-revamped</h1>
 
-# tmux-network-revamped
+<div align="center">
 
 <strong>ネットワークのスループットをステータスバーに表示し、描画を止めません。</strong>
 
@@ -40,7 +40,7 @@ $ network-revamped status speed
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。ポップアップにも必要です |
 | curl | 任意 | `#{net_public_ip}` と `#{net_online}`。なければ到達性の確認は ping で行います |
 | gum | 任意 | `network-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
@@ -48,7 +48,7 @@ $ network-revamped status speed
 Linux と macOS で、BSD、GNU、uutils のいずれの coreutils でも動作します。各プローブは OS に付属するツールを使います。
 
 | データ | macOS | Linux |
-|:-------|:------|:------|
+| :------- | :------ | :------ |
 | バイトカウンター | `netstat -ib` | `/proc/net/dev` |
 | デフォルトのインターフェース | `route -n get default` | `ip route show default` |
 | LAN アドレス | `ipconfig getifaddr` | `ip addr show` |
@@ -92,7 +92,7 @@ run-shell ~/.tmux/plugins/tmux-network-revamped/network-revamped.tmux
 ステータスラインにダウンロードとアップロードの速度を表示し、VPN、LAN アドレス、確立済みの接続数、Wi-Fi の信号強度とネットワーク名も表示します。ping の遅延、グローバル IP アドレス、インターネットへの到達性は、それぞれネットワーク通信を伴うため、明示的に有効にした場合だけ動作します。
 
 | プレースホルダー | 出力 |
-|:-----------------|:-----|
+| :----------------- | :----- |
 | `#{net_download}` | ダウンロード速度。例：`1.2MB/s` |
 | `#{net_upload}` | アップロード速度。例：`256.0KB/s` |
 | `#{net_speed}` | `@net_revamped_speed_format` で整形したダウンロードとアップロード |
@@ -133,7 +133,7 @@ set -g @net_revamped_online_enabled '1'
 `@net_revamped_<metric>_label` は、値が空でないときだけ、その指標の前にアイコンや単語を表示します。`@net_revamped_icons` を `nerd` にすると、すべての指標に Nerd Font のグリフが付きます。指標ごとのラベルはこのセットより優先され、空にしたラベルは既定値を意味するのでグリフは残ります。ラベルもグリフも出さないには、ラベルを `off` にします。既定値の `ascii` ではラベルは付きません。
 
 | 指標 | `nerd` のグリフ |
-|:-----|:----------------|
+| :----- | :---------------- |
 | `download` | U+F01DA |
 | `upload` | U+F0552 |
 | `speed` | U+F04E2 |
@@ -161,7 +161,7 @@ set -g @net_revamped_fixed_width 'on'
 段階のスタイルは既定では空なので、設定するまで `#{net_fg_color}` と `#{net_bg_color}` は何も出力しません。以下の配色は、通信量の少ない段階を緑、中程度を黄、多い段階を赤に対応させています。
 
 | テーマ | 少 | 中 | 多 |
-|:-------|:---|:---|:---|
+| :------- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -172,7 +172,7 @@ set -g @net_revamped_fixed_width 'on'
 各値は `set -g @net_revamped_low_fg_color '#[fg=#a6e3a1]'` のようにスタイルとして指定します。
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `network-revamped apply` | ポップアップのキーを割り当て、プレースホルダーを今すぐ置き換えます。プラグインの読み込み時にエントリーポイントが実行します |
 | `network-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
 | `network-revamped status NAME` | プレースホルダーを 1 つ出力します。`speed`、`ip`、`ssid` などで、ステータスラインが実行します |
@@ -192,7 +192,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 計測
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@net_revamped_interface` | 空 | 計測するインターフェース。空ならデフォルトルートのインターフェースを使います |
 | `@net_revamped_interval` | `2` | 速度を計測する間隔の秒数 |
 | `@net_revamped_precision` | `1` | 速度の小数点以下の桁数。`0` から `9`。丸めて 1000 以上になると、TB/s まで単位を 1 つ上げます |
@@ -202,7 +202,7 @@ set -g @net_revamped_fixed_width 'on'
 ### プローブ
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@net_revamped_ping_enabled` | `0` | `1` で `8.8.8.8` に ping を送ります |
 | `@net_revamped_public_ip_enabled` | `0` | `1` で `icanhazip.com` からグローバルアドレスを取得します |
 | `@net_revamped_online_enabled` | `0` | `1` で `https://www.gstatic.com/generate_204` にリクエストします。curl がなければ ping を使います |
@@ -214,7 +214,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 書式とラベル
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@net_revamped_speed_format` | `%s %s` | ダウンロード、アップロードの順に渡す `printf` の書式 |
 | `@net_revamped_ping_format` | `%sms` | 遅延の `printf` の書式 |
 | `@net_revamped_wifi_format` | `%sdBm` | 信号強度の `printf` の書式 |
@@ -228,7 +228,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 通信量の段階
 
 | オプション | 既定値 | 意味 |
-|:-----------|:-------|:-----|
+| :----------- | :------- | :----- |
 | `@net_revamped_medium_thresh` | `100` | 中程度の段階が始まる、ダウンロードとアップロードの合計（KB/s） |
 | `@net_revamped_high_thresh` | `1000` | 多い段階が始まる、ダウンロードとアップロードの合計（KB/s） |
 | `@net_revamped_{low,medium,high}_{fg,bg}_color` | 空 | 各段階で `#{net_fg_color}` と `#{net_bg_color}` が出力するスタイル |
@@ -238,7 +238,7 @@ set -g @net_revamped_fixed_width 'on'
 以下のオプションはプラグイン自身が書き込みます。設定しないでください。
 
 | オプション | 保持する内容 |
-|:-----------|:-------------|
+| :----------- | :------------- |
 | `@net_revamped_published` | 読み込み時にステータスラインで見つかった指標 |
 | `@net_revamped_out_<metric>` | `options` モードでの各指標の描画済みの値 |
 | `@net_revamped_ticker_pid` | `options` モードのバックグラウンドプロセスのプロセス ID |
@@ -248,7 +248,7 @@ set -g @net_revamped_fixed_width 'on'
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-e` | すべての値を表示する詳細ポップアップ。Enter で閉じます | 割り当て済み |
 
 `@net_revamped_popup_key` で別のキーを指定でき、`off` にすると割り当てません。既定のキーがすでに他で使われている場合は触れず、`network-revamped doctor` がそれを表示します。
@@ -325,19 +325,19 @@ SSID、VPN 名、VPN インターフェース、LAN アドレスの値は、ス�
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -364,7 +364,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

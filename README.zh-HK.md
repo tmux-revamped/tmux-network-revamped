@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-network-revamped</h1>
 
-# tmux-network-revamped
+<div align="center">
 
 <strong>在 tmux 狀態列顯示網絡傳輸量，從不阻塞繪製。</strong>
 
@@ -40,7 +40,7 @@ $ network-revamped status speed
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 家族的最低版本，彈出視窗亦需要它 |
 | curl | 可選 | 用於 `#{net_public_ip}` 和 `#{net_online}`；沒有它時，連線狀態改用 ping 檢測 |
 | gum | 可選 | `network-revamped` 的選單、表格及顏色；沒有它，所有命令都輸出純文字 |
@@ -48,7 +48,7 @@ $ network-revamped status speed
 可在 Linux 和 macOS 上執行，支援 BSD、GNU 或 uutils coreutils。每個探測都使用作業系統內置的工具：
 
 | 資料 | macOS | Linux |
-|:-----|:------|:------|
+| :----- | :------ | :------ |
 | 位元組計數器 | `netstat -ib` | `/proc/net/dev` |
 | 預設介面 | `route -n get default` | `ip route show default` |
 | 區域網絡地址 | `ipconfig getifaddr` | `ip addr show` |
@@ -92,7 +92,7 @@ run-shell ~/.tmux/plugins/tmux-network-revamped/network-revamped.tmux
 插件在狀態列顯示下載和上載速率，以及 VPN、區域網絡地址、已建立的連線數目、Wi-Fi 訊號強度和網絡名稱。Ping 延遲、公共地址和互聯網連線狀態須手動開啟，因為它們都會發出網絡請求。
 
 | 佔位符 | 輸出 |
-|:-------|:-----|
+| :------- | :----- |
 | `#{net_download}` | 下載速率，例如 `1.2MB/s` |
 | `#{net_upload}` | 上載速率，例如 `256.0KB/s` |
 | `#{net_speed}` | 按 `@net_revamped_speed_format` 格式化的下載和上載速率 |
@@ -133,7 +133,7 @@ set -g @net_revamped_online_enabled '1'
 `@net_revamped_<metric>_label` 只在值不為空時，於該指標前顯示一個圖示或文字。將 `@net_revamped_icons` 設為 `nerd` 後，每個指標都會加上 Nerd Font 圖示。個別指標的標籤優先於這套圖示，設為空的標籤表示預設值，所以圖示保留；把標籤設為 `off`，就既不顯示標籤也不顯示圖示。預設值 `ascii` 不加任何標籤。
 
 | 指標 | `nerd` 圖示 |
-|:-----|:------------|
+| :----- | :------------ |
 | `download` | U+F01DA |
 | `upload` | U+F0552 |
 | `speed` | U+F04E2 |
@@ -161,7 +161,7 @@ set -g @net_revamped_fixed_width 'on'
 級別樣式預設為空，所以設定之前，`#{net_fg_color}` 和 `#{net_bg_color}` 不會輸出任何內容。以下配色將低流量對應綠色，中等對應黃色，高流量對應紅色：
 
 | 主題 | 低 | 中 | 高 |
-|:-----|:---|:---|:---|
+| :----- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -172,7 +172,7 @@ set -g @net_revamped_fixed_width 'on'
 每個值都寫成樣式，例如 `set -g @net_revamped_low_fg_color '#[fg=#a6e3a1]'`。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `network-revamped apply` | 立即綁定彈出視窗的按鍵並替換佔位符；插件載入時入口點會執行它 |
 | `network-revamped list` | 列印 `apply` 會傳送的每條命令，不作任何修改；`--json` 輸出一個物件 |
 | `network-revamped status NAME` | 列印一個佔位符，例如 `speed`、`ip` 或 `ssid`；狀態列會執行它 |
@@ -192,7 +192,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 取樣
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@net_revamped_interface` | 空 | 要量度的介面；為空時使用預設路由介面 |
 | `@net_revamped_interval` | `2` | 速率取樣的間隔秒數 |
 | `@net_revamped_precision` | `1` | 速率的小數位數，`0` 至 `9`；四捨五入後達 1000 或以上時進一個單位，最高至 TB/s |
@@ -202,7 +202,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 探測
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@net_revamped_ping_enabled` | `0` | 設為 `1` 時 ping `8.8.8.8` |
 | `@net_revamped_public_ip_enabled` | `0` | 設為 `1` 時從 `icanhazip.com` 取得公共地址 |
 | `@net_revamped_online_enabled` | `0` | 設為 `1` 時請求 `https://www.gstatic.com/generate_204`，沒有 curl 時改用 ping |
@@ -214,7 +214,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 格式和標籤
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@net_revamped_speed_format` | `%s %s` | 依次接收下載和上載速率的 `printf` 格式 |
 | `@net_revamped_ping_format` | `%sms` | 延遲的 `printf` 格式 |
 | `@net_revamped_wifi_format` | `%sdBm` | 訊號強度的 `printf` 格式 |
@@ -228,7 +228,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 流量級別
 
 | 選項 | 預設值 | 意思 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@net_revamped_medium_thresh` | `100` | 進入中等級別的下載與上載合計速率，單位 KB/s |
 | `@net_revamped_high_thresh` | `1000` | 進入高級別的下載與上載合計速率，單位 KB/s |
 | `@net_revamped_{low,medium,high}_{fg,bg}_color` | 空 | 各級別下 `#{net_fg_color}` 和 `#{net_bg_color}` 輸出的樣式 |
@@ -238,7 +238,7 @@ set -g @net_revamped_fixed_width 'on'
 以下選項由插件自行寫入，請勿設定。
 
 | 選項 | 存放內容 |
-|:-----|:---------|
+| :----- | :--------- |
 | `@net_revamped_published` | 載入時在狀態列中找到的指標 |
 | `@net_revamped_out_<metric>` | `options` 模式下每個指標繪製後的值 |
 | `@net_revamped_ticker_pid` | `options` 模式背景程序的程序 ID |
@@ -248,7 +248,7 @@ set -g @net_revamped_fixed_width 'on'
 ## 按鍵綁定
 
 | 按鍵 | 動作 | 預設 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-e` | 顯示所有數據的詳情彈出視窗；按 Enter 關閉 | 已綁定 |
 
 `@net_revamped_popup_key` 可以指定其他按鍵，設為 `off` 則不綁定。預設按鍵已被佔用時不會改動它，`network-revamped doctor` 會說明這一點。
@@ -325,19 +325,19 @@ SSID、VPN 名稱、VPN 介面和區域網絡地址在進入狀態列之前，�
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -364,7 +364,7 @@ SSID、VPN 名稱、VPN 介面和區域網絡地址在進入狀態列之前，�
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

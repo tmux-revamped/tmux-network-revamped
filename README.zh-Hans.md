@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-network-revamped</h1>
 
-# tmux-network-revamped
+<div align="center">
 
 <strong>在 tmux 状态栏显示网络吞吐量，从不阻塞渲染。</strong>
 
@@ -40,7 +40,7 @@ $ network-revamped status speed
 ### 前提条件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或更高 | 家族的最低版本，弹窗也需要它 |
 | curl | 可选 | 用于 `#{net_public_ip}` 和 `#{net_online}`；没有它时，连通性改用 ping 检测 |
 | gum | 可选 | `network-revamped` 的菜单、表格和颜色；没有它，所有命令都输出纯文本 |
@@ -48,7 +48,7 @@ $ network-revamped status speed
 可在 Linux 和 macOS 上运行，支持 BSD、GNU 或 uutils coreutils。每个探测都使用操作系统自带的工具：
 
 | 数据 | macOS | Linux |
-|:-----|:------|:------|
+| :----- | :------ | :------ |
 | 字节计数器 | `netstat -ib` | `/proc/net/dev` |
 | 默认接口 | `route -n get default` | `ip route show default` |
 | 局域网地址 | `ipconfig getifaddr` | `ip addr show` |
@@ -92,7 +92,7 @@ run-shell ~/.tmux/plugins/tmux-network-revamped/network-revamped.tmux
 插件在状态栏显示下载和上传速率，以及 VPN、局域网地址、已建立的连接数、Wi-Fi 信号强度和网络名称。Ping 延迟、公网地址和互联网连通性需要手动开启，因为它们都会发起网络请求。
 
 | 占位符 | 输出 |
-|:-------|:-----|
+| :------- | :----- |
 | `#{net_download}` | 下载速率，例如 `1.2MB/s` |
 | `#{net_upload}` | 上传速率，例如 `256.0KB/s` |
 | `#{net_speed}` | 按 `@net_revamped_speed_format` 格式化的下载和上传速率 |
@@ -133,7 +133,7 @@ set -g @net_revamped_online_enabled '1'
 `@net_revamped_<metric>_label` 只在值不为空时，在该指标前显示一个图标或文字。把 `@net_revamped_icons` 设为 `nerd` 后，每个指标都会带上 Nerd Font 图标。单个指标的标签优先于这套图标，设为空的标签表示默认值，所以图标保留；把标签设为 `off`，就既不显示标签也不显示图标。默认值 `ascii` 不添加标签。
 
 | 指标 | `nerd` 图标 |
-|:-----|:------------|
+| :----- | :------------ |
 | `download` | U+F01DA |
 | `upload` | U+F0552 |
 | `speed` | U+F04E2 |
@@ -161,7 +161,7 @@ set -g @net_revamped_fixed_width 'on'
 档位样式默认为空，所以在设置之前，`#{net_fg_color}` 和 `#{net_bg_color}` 不输出任何内容。下面的配色把低流量对应绿色，中等对应黄色，高流量对应红色：
 
 | 主题 | 低 | 中 | 高 |
-|:-----|:---|:---|:---|
+| :----- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -172,7 +172,7 @@ set -g @net_revamped_fixed_width 'on'
 每个值都写成样式，例如 `set -g @net_revamped_low_fg_color '#[fg=#a6e3a1]'`。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `network-revamped apply` | 立即绑定弹窗按键并替换占位符；插件加载时入口点会运行它 |
 | `network-revamped list` | 打印 `apply` 会发送的每条命令，不做任何修改；`--json` 输出一个对象 |
 | `network-revamped status NAME` | 打印一个占位符，例如 `speed`、`ip` 或 `ssid`；状态栏会运行它 |
@@ -192,7 +192,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 采样
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@net_revamped_interface` | 空 | 要测量的接口；为空时使用默认路由接口 |
 | `@net_revamped_interval` | `2` | 速率采样间隔的秒数 |
 | `@net_revamped_precision` | `1` | 速率的小数位数，`0` 到 `9`；四舍五入后达到 1000 及以上时进一个单位，最高到 TB/s |
@@ -202,7 +202,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 探测
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@net_revamped_ping_enabled` | `0` | 设为 `1` 时 ping `8.8.8.8` |
 | `@net_revamped_public_ip_enabled` | `0` | 设为 `1` 时从 `icanhazip.com` 获取公网地址 |
 | `@net_revamped_online_enabled` | `0` | 设为 `1` 时请求 `https://www.gstatic.com/generate_204`，没有 curl 时改用 ping |
@@ -214,7 +214,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 格式和标签
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@net_revamped_speed_format` | `%s %s` | 依次接收下载和上传速率的 `printf` 格式 |
 | `@net_revamped_ping_format` | `%sms` | 延迟的 `printf` 格式 |
 | `@net_revamped_wifi_format` | `%sdBm` | 信号强度的 `printf` 格式 |
@@ -228,7 +228,7 @@ set -g @net_revamped_fixed_width 'on'
 ### 流量档位
 
 | 选项 | 默认值 | 含义 |
-|:-----|:-------|:-----|
+| :----- | :------- | :----- |
 | `@net_revamped_medium_thresh` | `100` | 进入中等档位的下载与上传合计速率，单位 KB/s |
 | `@net_revamped_high_thresh` | `1000` | 进入高档位的下载与上传合计速率，单位 KB/s |
 | `@net_revamped_{low,medium,high}_{fg,bg}_color` | 空 | 各档位下 `#{net_fg_color}` 和 `#{net_bg_color}` 输出的样式 |
@@ -238,7 +238,7 @@ set -g @net_revamped_fixed_width 'on'
 以下选项由插件自己写入，请勿设置。
 
 | 选项 | 保存内容 |
-|:-----|:---------|
+| :----- | :--------- |
 | `@net_revamped_published` | 加载时在状态栏中找到的指标 |
 | `@net_revamped_out_<metric>` | `options` 模式下每个指标渲染后的值 |
 | `@net_revamped_ticker_pid` | `options` 模式后台进程的进程 ID |
@@ -248,7 +248,7 @@ set -g @net_revamped_fixed_width 'on'
 ## 按键绑定
 
 | 按键 | 动作 | 默认 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-e` | 显示所有数据的详情弹窗；按 Enter 关闭 | 已绑定 |
 
 `@net_revamped_popup_key` 可以指定其他按键，设为 `off` 则不绑定。默认按键已被占用时不会改动它，`network-revamped doctor` 会说明这一点。
@@ -325,19 +325,19 @@ SSID、VPN 名称、VPN 接口和局域网地址在进入状态栏之前，其�
 插件是 POSIX `sh`。CI 在下面每一行上运行全部测试。
 
 | Shell | 状态 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支持 |
 | `bash` 3.2 和 5.x、系统自带的 `zsh` 和 Homebrew 的 `zsh` | 支持 |
 
 | 系统 | 状态 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系统自带的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
 
 | 命令 | 运行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 对每个脚本运行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零告警 |
 | `make test` | 在系统 `sh` 下运行 bats 测试 |
@@ -364,7 +364,7 @@ SSID、VPN 名称、VPN 接口和局域网地址在进入状态栏之前，其�
 在一个成员中发现的缺陷，要在全部成员中排查之后才算修复完成。
 
 | 成员 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 编辑并保存 tmux 配置后，它会自动重新加载，无需按键，也无需命令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 状态栏显示电池状态，从不阻塞状态栏渲染 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 状态栏显示每个已连接的蓝牙设备及其电量，不阻塞渲染 |

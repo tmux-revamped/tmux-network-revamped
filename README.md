@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-network-revamped</h1>
 
-# tmux-network-revamped
+<div align="center">
 
 <strong>Network throughput in your tmux status bar, without ever blocking the render.</strong>
 
@@ -40,7 +40,7 @@ $ network-revamped status speed
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor, and the popup |
 | curl | optional | `#{net_public_ip}` and `#{net_online}`; without it reachability falls back to ping |
 | gum | optional | the menu, tables and colours of `network-revamped`; without it every command prints plain text |
@@ -48,7 +48,7 @@ $ network-revamped status speed
 It runs on Linux and macOS with BSD, GNU or uutils coreutils. Each probe uses a tool the OS ships:
 
 | Data | macOS | Linux |
-|:-----|:------|:------|
+| :----- | :------ | :------ |
 | Byte counters | `netstat -ib` | `/proc/net/dev` |
 | Default interface | `route -n get default` | `ip route show default` |
 | LAN address | `ipconfig getifaddr` | `ip addr show` |
@@ -92,7 +92,7 @@ Set `status-left` or `status-right` before the plugin loads. The plugin replaces
 The plugin shows download and upload rates in the status line, plus the VPN, LAN address, open connections, Wi-Fi signal and network name. Ping latency, the public address and internet reachability are opt-in, because each one makes a network call.
 
 | Placeholder | Output |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{net_download}` | Download rate, such as `1.2MB/s` |
 | `#{net_upload}` | Upload rate, such as `256.0KB/s` |
 | `#{net_speed}` | Download and upload through `@net_revamped_speed_format` |
@@ -133,7 +133,7 @@ set -g @net_revamped_online_enabled '1'
 `@net_revamped_<metric>_label` prints an icon or word before one metric, only when its value is not empty. `@net_revamped_icons` set to `nerd` labels every metric with a Nerd Font glyph. A metric's own label wins over the set, and a label set to nothing means the default, so the glyph stays; set a label to `off` to show neither a label nor the glyph. The default, `ascii`, adds no labels.
 
 | Metric | `nerd` glyph |
-|:-------|:-------------|
+| :------- | :------------- |
 | `download` | U+F01DA |
 | `upload` | U+F0552 |
 | `speed` | U+F04E2 |
@@ -161,7 +161,7 @@ set -g @net_revamped_fixed_width 'on'
 The tier styles are empty by default, so `#{net_fg_color}` and `#{net_bg_color}` print nothing until you set them. These palettes map low traffic to green, medium to yellow and high to red:
 
 | Theme | Low | Medium | High |
-|:------|:----|:-------|:-----|
+| :------ | :---- | :------- | :----- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` |
@@ -172,7 +172,7 @@ The tier styles are empty by default, so `#{net_fg_color}` and `#{net_bg_color}`
 Each value goes in a style, such as `set -g @net_revamped_low_fg_color '#[fg=#a6e3a1]'`.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `network-revamped apply` | Binds the popup key and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `network-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `network-revamped status NAME` | Prints one placeholder, such as `speed`, `ip` or `ssid`; the status line runs it |
@@ -192,7 +192,7 @@ Every option is also a command option with dashes, such as `--precision 2`, and 
 ### Sampling
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@net_revamped_interface` | empty | Interface to measure; empty uses the default-route interface |
 | `@net_revamped_interval` | `2` | Seconds between rate samples |
 | `@net_revamped_precision` | `1` | Decimal places for rates, `0` to `9`; a rate that rounds to 1000 or more moves up a unit, through TB/s |
@@ -202,7 +202,7 @@ Every option is also a command option with dashes, such as `--precision 2`, and 
 ### Probes
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@net_revamped_ping_enabled` | `0` | `1` pings `8.8.8.8` |
 | `@net_revamped_public_ip_enabled` | `0` | `1` fetches the public address from `icanhazip.com` |
 | `@net_revamped_online_enabled` | `0` | `1` requests `https://www.gstatic.com/generate_204`, or pings when curl is missing |
@@ -214,7 +214,7 @@ Every option is also a command option with dashes, such as `--precision 2`, and 
 ### Formats and labels
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@net_revamped_speed_format` | `%s %s` | `printf` format for download, then upload |
 | `@net_revamped_ping_format` | `%sms` | `printf` format for the latency |
 | `@net_revamped_wifi_format` | `%sdBm` | `printf` format for the signal |
@@ -228,7 +228,7 @@ Every option is also a command option with dashes, such as `--precision 2`, and 
 ### Traffic tiers
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@net_revamped_medium_thresh` | `100` | Combined download and upload, in KB/s, that starts the medium tier |
 | `@net_revamped_high_thresh` | `1000` | Combined download and upload, in KB/s, that starts the high tier |
 | `@net_revamped_{low,medium,high}_{fg,bg}_color` | empty | Style printed by `#{net_fg_color}` and `#{net_bg_color}` in each tier |
@@ -238,7 +238,7 @@ Every option is also a command option with dashes, such as `--precision 2`, and 
 The plugin writes these options itself. Do not set them.
 
 | Option | Holds |
-|:-------|:------|
+| :------- | :------ |
 | `@net_revamped_published` | Metrics found in the status line at load time |
 | `@net_revamped_out_<metric>` | Rendered value of each metric in `options` mode |
 | `@net_revamped_ticker_pid` | Process id of the `options` mode background process |
@@ -248,7 +248,7 @@ The plugin writes these options itself. Do not set them.
 ## Key bindings
 
 | Key | Action | Default |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-e` | Detail popup with every reading; Enter closes it | Bound |
 
 `@net_revamped_popup_key` names another key, and `off` binds none. The default key is left alone when something else already holds it, and `network-revamped doctor` says so.
@@ -325,19 +325,19 @@ The recordings run the real plugin and tmux. Small scripts stand in for the netw
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -364,7 +364,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

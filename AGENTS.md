@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-network-revamped. What it is 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`network-revamped.tmux`](network-revamped.tmux) | The entry point TPM runs: it runs `bin/network-revamped apply` |
 | [`bin/network-revamped`](bin/network-revamped) | The command: `apply`, `list`, `status`, `refresh`, `card`, `popup`, `daemon`, `doctor`, `version`, `help` and the menu. `apply`, `status`, `popup` and `daemon` run without loading the interface modules |
 | [`lib/network.sh`](lib/network.sh) | Reading the settings and the stored reading, the clock, the counters and the rates, the nine probes, the placeholders with their labels and widths, the publisher's tick, the popup and the binding |
