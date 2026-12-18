@@ -158,7 +158,7 @@ set -g @net_revamped_fixed_width 'on'
 
 ### 状态栏宽度
 
-较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@net_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@net_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+较窄的客户端先绘制较短的形式，再隐藏占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。中等形式省去标签和填充；紧凑形式还把速率缩成数值和单位首字母（例如 `1.2M`），把速度缩成两个短速率，把 ping 缩成数值，把地址缩成最后一段（例如 `.23`），把 SSID 和 VPN 名称缩成 8 个字符，把在线状态缩成首字母。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@net_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@net_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -184,7 +184,7 @@ set -g @net_revamped_compact 'speed fg_color'
 | :-------- | :------------- |
 | `network-revamped apply` | 立即绑定弹窗按键并替换占位符；插件加载时入口点会运行它 |
 | `network-revamped list` | 打印 `apply` 会发送的每条命令，不做任何修改；`--json` 输出一个对象 |
-| `network-revamped status NAME` | 打印一个占位符，例如 `speed`、`ip` 或 `ssid`；状态栏会运行它 |
+| `network-revamped status NAME [FORM]` | 打印一个占位符，例如 `speed`、`ip` 或 `ssid`，给出 `medium` 或 `compact` 时打印该形式；状态栏会运行它 |
 | `network-revamped refresh` | 立即对网络采样，并说明当前的速率 |
 | `network-revamped card` | 立即读取所有数据，每项占一行 |
 | `network-revamped popup` | 在 tmux 弹窗中打开卡片；弹窗按键会运行它 |

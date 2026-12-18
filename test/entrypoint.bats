@@ -28,6 +28,7 @@ everything() {
   # Arrange
   local keys
   tmux set-option -g status-right '#{net_speed} end'
+  tmux set-option -g @revamped_breakpoints off
 
   # Act
   load_plugin
@@ -57,7 +58,22 @@ host_walk() {
   load_plugin
 
   # Act
-  run host_walk 250 '[100.0KB/s 25.0KB/s][on][Cafe #S]' 150 '[100.0KB/s 25.0KB/s][on][]' 90 '[100.0KB/s 25.0KB/s][][]'
+  run host_walk 250 '[100.0KB/s 25.0KB/s][on][Cafe #S]' 150 '[100.0KB/s 25.0KB/s][on][]' 90 '[100.0K 25.0K][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
+@test "entrypoint - a client draws the label at full width, drops it in the shorter forms and shortens the value at compact width" {
+  # Arrange
+  tmux set-option -g @net_revamped_download_label D
+  tmux set-option -g @net_revamped_medium 'download ip'
+  tmux set-option -g @net_revamped_compact 'download ip'
+  tmux set-option -g status-right '[#{net_download}][#{net_ip}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[D 100.0KB/s][10.0.0.7]' 150 '[100.0KB/s][10.0.0.7]' 90 '[100.0K][.7]'
 
   # Assert
   [[ "${output}" == "250|150|90|" ]]
@@ -107,6 +123,7 @@ host_walk() {
 @test "entrypoint - a format given in the environment reaches the status job with its percent signs whole" {
   # Arrange
   tmux set-environment -g NETWORK_REVAMPED_SPEED_FORMAT 'down %s up %s'
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{net_speed} end'
 
   # Act
@@ -121,6 +138,7 @@ host_walk() {
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/network-revamped.tmux" "${copy}/"
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{net_speed} end'
   load_plugin "${copy}"
   wait_for host_shows "100.0KB/s 25.0KB/s end"
@@ -195,6 +213,7 @@ host_walk() {
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @net_revamped_render options
   tmux set-option -g status-right $'a\n#{net_download} \\n\nb'
 

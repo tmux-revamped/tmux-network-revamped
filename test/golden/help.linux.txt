@@ -4,10 +4,12 @@ network-revamped - network throughput in the status bar
 usage:
   network-revamped apply          bind the key and fill the placeholders
   network-revamped list           print what apply would send to tmux
-  network-revamped status NAME    print one placeholder: download, upload,
-                                  speed, fg_color, bg_color, vpn, vpn_name,
-                                  ip, wifi, ssid, connections, ping,
-                                  public_ip or online
+  network-revamped status NAME [FORM]
+                                  print one placeholder, in its medium or
+                                  compact FORM when one is given: download,
+                                  upload, speed, fg_color, bg_color, vpn,
+                                  vpn_name, ip, wifi, ssid, connections,
+                                  ping, public_ip or online
   network-revamped refresh        sample the network now for the status line
   network-revamped card           print every reading as a table
   network-revamped popup          open the card in a tmux popup

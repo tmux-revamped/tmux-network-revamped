@@ -433,6 +433,161 @@ wired() {
   [[ "${output}" == "D: 1.0KB/s" ]]
 }
 
+@test "network - the medium form prints the value with no label and no padding" {
+  # Arrange
+  sampled
+  option download_label 'D:'
+  option fixed_width on
+  option download_width 12
+
+  # Act
+  tool status download medium
+
+  # Assert
+  [[ "${output}" == "1.0KB/s" ]]
+}
+
+@test "network - the compact form cuts a rate to its figure and the unit's first letter" {
+  # Arrange
+  sampled 1.2MB/s
+
+  # Act
+  tool status download compact
+
+  # Assert
+  [[ "${output}" == "1.2M" ]]
+}
+
+@test "network - the compact form cuts a rate written with a space to its figure and the unit's first letter" {
+  # Arrange
+  sampled '1.2 MB/s'
+
+  # Act
+  tool status download compact
+
+  # Assert
+  [[ "${output}" == "1.2M" ]]
+}
+
+@test "network - the compact form keeps the B of a rate in bytes" {
+  # Arrange
+  sampled 1.0KB/s 512B/s
+
+  # Act
+  tool status upload compact
+
+  # Assert
+  [[ "${output}" == "512B" ]]
+}
+
+@test "network - the compact form of the speed is its two compact rates" {
+  # Arrange
+  sampled 1.2MB/s 340KB/s
+
+  # Act
+  tool status speed compact
+
+  # Assert
+  [[ "${output}" == "1.2M 340K" ]]
+}
+
+@test "network - the compact form cuts the latency to its figure" {
+  # Arrange
+  sampled
+  option ping 23
+  option ping_format '%s ms'
+
+  # Act
+  tool status ping compact
+
+  # Assert
+  [[ "${output}" == "23" ]]
+}
+
+@test "network - the compact form of an IPv4 address is its last part after the dot" {
+  # Arrange
+  sampled
+  option ip 192.168.1.23
+
+  # Act
+  tool status ip compact
+
+  # Assert
+  [[ "${output}" == ".23" ]]
+}
+
+@test "network - the compact form of an IPv6 address is its last part after the colon" {
+  # Arrange
+  sampled
+  option public_ip 2001:db8::1c
+
+  # Act
+  tool status public_ip compact
+
+  # Assert
+  [[ "${output}" == ":1c" ]]
+}
+
+@test "network - the compact form of an SSID keeps its first 8 characters" {
+  # Arrange
+  sampled
+  option ssid 'Starbucks WiFi'
+
+  # Act
+  tool status ssid compact
+
+  # Assert
+  [[ "${output}" == "Starbuck" ]]
+}
+
+@test "network - the compact form of a VPN name keeps its first 8 characters" {
+  # Arrange
+  sampled
+  option vpn_name 'office-gateway'
+
+  # Act
+  tool status vpn_name compact
+
+  # Assert
+  [[ "${output}" == "office-g" ]]
+}
+
+@test "network - the compact form of a name keeps each hash doubled after the cut" {
+  # Arrange
+  sampled
+  option ssid 'ab#cdefghij'
+
+  # Act
+  tool status ssid compact
+
+  # Assert
+  [[ "${output}" == "ab##cdefg" ]]
+}
+
+@test "network - the compact form of the online state is its first letter" {
+  # Arrange
+  sampled
+  option online up
+
+  # Act
+  tool status online compact
+
+  # Assert
+  [[ "${output}" == "o" ]]
+}
+
+@test "network - a form the status command does not know prints the full form" {
+  # Arrange
+  sampled
+  option download_label 'D:'
+
+  # Act
+  tool status download wide
+
+  # Assert
+  [[ "${output}" == "D: 1.0KB/s" ]]
+}
+
 @test "network - the nerd set puts its glyph before every metric" {
   # Arrange
   sampled
@@ -682,7 +837,7 @@ wired() {
   [[ "${status}" -eq 0 ]]
   holds out_speed "100.0KB/s 25.0KB/s"
   holds out_ssid "50%% ##1"
-  run sent 'set-option -gq @net_revamped_out_speed 100.0KB/s 25.0KB/s ; set-option -gq @net_revamped_out_ssid 50%% ##1 ; refresh-client -S -t client-a'
+  run sent 'set-option -gq @net_revamped_out_speed 100.0KB/s 25.0KB/s ; set-option -gq @net_revamped_out_speed_medium 100.0KB/s 25.0KB/s ; set-option -gq @net_revamped_out_speed_compact 100.0K 25.0K ; set-option -gq @net_revamped_out_ssid 50%% ##1 ; set-option -gq @net_revamped_out_ssid_medium 50%% ##1 ; set-option -gq @net_revamped_out_ssid_compact 50%% ##1 ; refresh-client -S -t client-a'
   [[ "${output}" == "1" ]]
 }
 

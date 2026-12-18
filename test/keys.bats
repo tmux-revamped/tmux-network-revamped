@@ -75,6 +75,7 @@ loaded_with_status() {
 
 @test "keys - in options mode the status line reads options a daemon fills" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   setting render options
   tmux set-option -g status-right '#{net_speed} | #{net_ip} end'
 

@@ -753,9 +753,79 @@ network_revamped_label() {
   NETWORK_REVAMPED_LABEL=$(printf '%b' "${NETWORK_REVAMPED_GLYPH}")
 }
 
+network_revamped_cut() {
+  network_revamped_cut_rest="$1"
+  NETWORK_REVAMPED_CUT=""
+  network_revamped_cut_count=0
+  while [ -n "${network_revamped_cut_rest}" ] && [ "${network_revamped_cut_count}" -lt "${NETWORK_REVAMPED_COMPACT_NAME}" ]; do
+    network_revamped_cut_tail="${network_revamped_cut_rest#?}"
+    NETWORK_REVAMPED_CUT="${NETWORK_REVAMPED_CUT}${network_revamped_cut_rest%"${network_revamped_cut_tail}"}"
+    network_revamped_cut_rest="${network_revamped_cut_tail}"
+    network_revamped_cut_count=$((network_revamped_cut_count + 1))
+  done
+}
+
+network_revamped_cut_rate() {
+  NETWORK_REVAMPED_CUT="${1%/s}"
+  case "${NETWORK_REVAMPED_CUT}" in
+  *" "*) NETWORK_REVAMPED_CUT="${NETWORK_REVAMPED_CUT%% *}${NETWORK_REVAMPED_CUT#* }" ;;
+  *) : ;;
+  esac
+  case "${NETWORK_REVAMPED_CUT}" in
+  *[KMGT]B) NETWORK_REVAMPED_CUT="${NETWORK_REVAMPED_CUT%B}" ;;
+  *) : ;;
+  esac
+}
+
+network_revamped_compact_speed() {
+  network_revamped_cut_rate "${NETWORK_REVAMPED_S_download}"
+  network_revamped_compact_speed_down="${NETWORK_REVAMPED_CUT}"
+  network_revamped_cut_rate "${NETWORK_REVAMPED_S_upload}"
+  NETWORK_REVAMPED_OUT=$(revamped_publish_format "${NETWORK_REVAMPED_S_speed_format}" "${network_revamped_compact_speed_down}" "${NETWORK_REVAMPED_CUT}")
+}
+
+network_revamped_compact_address() {
+  network_revamped_compact_address_last="${NETWORK_REVAMPED_OUT##*[.:]}"
+  [ "${network_revamped_compact_address_last}" != "${NETWORK_REVAMPED_OUT}" ] || return 0
+  network_revamped_compact_address_head="${NETWORK_REVAMPED_OUT%"${network_revamped_compact_address_last}"}"
+  NETWORK_REVAMPED_OUT="${network_revamped_compact_address_head#"${network_revamped_compact_address_head%?}"}${network_revamped_compact_address_last}"
+}
+
+network_revamped_compact_name() {
+  network_revamped_cut "$1"
+  network_revamped_doubled "${NETWORK_REVAMPED_CUT}"
+  NETWORK_REVAMPED_OUT="${NETWORK_REVAMPED_DOUBLED}"
+}
+
+network_revamped_compact() {
+  case "$1" in
+  download) network_revamped_cut_rate "${NETWORK_REVAMPED_S_download}" && NETWORK_REVAMPED_OUT="${NETWORK_REVAMPED_CUT}" ;;
+  upload) network_revamped_cut_rate "${NETWORK_REVAMPED_S_upload}" && NETWORK_REVAMPED_OUT="${NETWORK_REVAMPED_CUT}" ;;
+  speed) network_revamped_compact_speed ;;
+  ping)
+    NETWORK_REVAMPED_OUT="${NETWORK_REVAMPED_OUT%ms}"
+    NETWORK_REVAMPED_OUT="${NETWORK_REVAMPED_OUT% }"
+    ;;
+  ip | public_ip) network_revamped_compact_address ;;
+  vpn) network_revamped_compact_name "${NETWORK_REVAMPED_S_vpn}" ;;
+  vpn_name) network_revamped_compact_name "${NETWORK_REVAMPED_S_vpn_name}" ;;
+  ssid) network_revamped_compact_name "${NETWORK_REVAMPED_S_ssid}" ;;
+  online) NETWORK_REVAMPED_OUT="${NETWORK_REVAMPED_OUT%"${NETWORK_REVAMPED_OUT#?}"}" ;;
+  *) : ;;
+  esac
+}
+
 network_revamped_output() {
   network_revamped_value "$1" || return
   [ -n "${NETWORK_REVAMPED_OUT}" ] || return 0
+  case "${NETWORK_REVAMPED_FORM}" in
+  medium) return 0 ;;
+  compact)
+    network_revamped_compact "$1"
+    return 0
+    ;;
+  *) : ;;
+  esac
   case "$1" in
   fg_color | bg_color) return 0 ;;
   *) network_revamped_own "$1" ;;
@@ -771,6 +841,10 @@ network_revamped_show() {
 }
 
 network_revamped_status() {
+  case "${2:-}" in
+  medium | compact) NETWORK_REVAMPED_FORM="$2" ;;
+  *) NETWORK_REVAMPED_FORM=full ;;
+  esac
   network_revamped_load || return
   network_revamped_now
   network_revamped_limit
@@ -779,6 +853,21 @@ network_revamped_status() {
     revamped_cache_refresh_if_stale download "${NETWORK_REVAMPED_LIMIT}" network_revamped_refresh || :
   fi
   network_revamped_show "$1"
+}
+
+network_revamped_publish_forms() {
+  NETWORK_REVAMPED_FORM=full
+  network_revamped_output "$1"
+  revamped_publish_add "@net_revamped_out_$1" "${NETWORK_REVAMPED_OUT}"
+  case " ${NETWORK_REVAMPED_SHORT} " in
+  *" $1 "*) : ;;
+  *) return 0 ;;
+  esac
+  for NETWORK_REVAMPED_FORM in medium compact; do
+    network_revamped_output "$1"
+    revamped_publish_add "@net_revamped_out_$1_${NETWORK_REVAMPED_FORM}" "${NETWORK_REVAMPED_OUT}"
+  done
+  NETWORK_REVAMPED_FORM=full
 }
 
 network_revamped_publish() {
@@ -791,8 +880,7 @@ network_revamped_publish() {
     network_revamped_publish_rest="${network_revamped_publish_rest#"${network_revamped_publish_metric}"}"
     network_revamped_publish_rest="${network_revamped_publish_rest# }"
     [ -n "${network_revamped_publish_metric}" ] || continue
-    network_revamped_output "${network_revamped_publish_metric}"
-    revamped_publish_add "@net_revamped_out_${network_revamped_publish_metric}" "${NETWORK_REVAMPED_OUT}"
+    network_revamped_publish_forms "${network_revamped_publish_metric}"
   done
   revamped_publish_commit || :
 }
@@ -826,10 +914,10 @@ network_revamped_plan_keys() {
 network_revamped_replaced() {
   revamped_publish_breakpoints "${NETWORK_REVAMPED_S_breakpoints}"
   if [ "${NETWORK_REVAMPED_S_render}" = options ]; then
-    revamped_publish_placeholders "$1" '#{net_' "${NETWORK_REVAMPED_METRICS}" '#{E:@net_revamped_out_' '}' "${NETWORK_REVAMPED_S_medium}" "${NETWORK_REVAMPED_S_compact}"
+    revamped_publish_placeholders "$1" '#{net_' "${NETWORK_REVAMPED_METRICS}" '#{E:@net_revamped_out_' '}' "${NETWORK_REVAMPED_S_medium}" "${NETWORK_REVAMPED_S_compact}" "${NETWORK_REVAMPED_SHORT}" '_'
     return
   fi
-  revamped_publish_placeholders "$1" '#{net_' "${NETWORK_REVAMPED_METRICS}" "#(${NETWORK_REVAMPED_JOB} status " ')' "${NETWORK_REVAMPED_S_medium}" "${NETWORK_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{net_' "${NETWORK_REVAMPED_METRICS}" "#(${NETWORK_REVAMPED_JOB} status " ')' "${NETWORK_REVAMPED_S_medium}" "${NETWORK_REVAMPED_S_compact}" "${NETWORK_REVAMPED_SHORT}" ' '
 }
 
 network_revamped_used() {

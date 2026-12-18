@@ -39,7 +39,7 @@ Bind the popup key and replace the status placeholders now. In the options rende
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
 .B status
-Print one placeholder from the stored reading: download, upload, speed, fg_color, bg_color, vpn, vpn_name, ip, wifi, ssid, connections, ping, public_ip or online. The status line runs it, and it starts a sample in the background when the stored rates are older than the interval.
+Print one placeholder from the stored reading: download, upload, speed, fg_color, bg_color, vpn, vpn_name, ip, wifi, ssid, connections, ping, public_ip or online. The status line runs it, and it starts a sample in the background when the stored rates are older than the interval. A second argument, medium or compact, prints the placeholder's shorter form: medium drops the label and the padding, and compact also cuts a rate to its figure and the first letter of its unit, the speed to its two compact rates, a ping to its figure, an address to its last part after the final dot or colon, an SSID or VPN name to 8 characters and the online state to its first letter; any other second argument prints the full form.
 .TP
 .B refresh
 Sample the network now, run the probes the status line uses, store the reading and say what moves.

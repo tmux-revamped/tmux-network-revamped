@@ -158,7 +158,7 @@ set -g @net_revamped_fixed_width 'on'
 
 ### Status width
 
-A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@net_revamped_medium` names; below the lower one, only those `@net_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. In the medium form a placeholder drops its label and padding; in the compact form a rate also drops to its figure and unit letter, such as `1.2M`, the speed to its two rates, a ping to its figure, an address to its last part such as `.23`, an SSID or VPN name to 8 characters and the online state to its first letter. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@net_revamped_medium` names; below the lower one, only those `@net_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -184,7 +184,7 @@ Each value goes in a style, such as `set -g @net_revamped_low_fg_color '#[fg=#a6
 | :-------- | :------------- |
 | `network-revamped apply` | Binds the popup key and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `network-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
-| `network-revamped status NAME` | Prints one placeholder, such as `speed`, `ip` or `ssid`; the status line runs it |
+| `network-revamped status NAME [FORM]` | Prints one placeholder, such as `speed`, `ip` or `ssid`, in its `medium` or `compact` form when one is given; the status line runs it |
 | `network-revamped refresh` | Samples the network now and says what moves |
 | `network-revamped card` | Reads everything now and prints one row per reading |
 | `network-revamped popup` | Opens the card in a tmux popup; the popup key runs it |

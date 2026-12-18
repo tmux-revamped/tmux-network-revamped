@@ -158,7 +158,7 @@ set -g @net_revamped_fixed_width 'on'
 
 ### ステータスの幅
 
-狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@net_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@net_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+狭いクライアントはまず短い形で描き、さらに狭いとプレースホルダーを隠すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。ミディアムの形ではラベルと余白を省き、コンパクトの形では速度を数値と単位の頭文字(例:`1.2M`)に、速度の組を2つの短い速度に、pingを数値に、アドレスを最後の部分(例:`.23`)に、SSIDとVPN名を8文字に、オンライン状態を頭文字に縮めます。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@net_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@net_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -184,7 +184,7 @@ set -g @net_revamped_compact 'speed fg_color'
 | :-------- | :------------- |
 | `network-revamped apply` | ポップアップのキーを割り当て、プレースホルダーを今すぐ置き換えます。プラグインの読み込み時にエントリーポイントが実行します |
 | `network-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
-| `network-revamped status NAME` | プレースホルダーを 1 つ出力します。`speed`、`ip`、`ssid` などで、ステータスラインが実行します |
+| `network-revamped status NAME [FORM]` | プレースホルダーを 1 つ出力します。`speed`、`ip`、`ssid` などで、`medium`または`compact`を付けるとその形で出力します。ステータスラインが実行します |
 | `network-revamped refresh` | ネットワークを今すぐ計測し、通信速度を表示します |
 | `network-revamped card` | すべてを今すぐ読み取り、項目ごとに 1 行で表示します |
 | `network-revamped popup` | カードを tmux のポップアップで開きます。ポップアップのキーが実行します |

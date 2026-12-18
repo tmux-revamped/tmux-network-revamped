@@ -53,10 +53,12 @@ network-revamped - network throughput in the status bar
 usage:
   network-revamped apply          bind the key and fill the placeholders
   network-revamped list           print what apply would send to tmux
-  network-revamped status NAME    print one placeholder: download, upload,
-                                  speed, fg_color, bg_color, vpn, vpn_name,
-                                  ip, wifi, ssid, connections, ping,
-                                  public_ip or online
+  network-revamped status NAME [FORM]
+                                  print one placeholder, in its medium or
+                                  compact FORM when one is given: download,
+                                  upload, speed, fg_color, bg_color, vpn,
+                                  vpn_name, ip, wifi, ssid, connections,
+                                  ping, public_ip or online
   network-revamped refresh        sample the network now for the status line
   network-revamped card           print every reading as a table
   network-revamped popup          open the card in a tmux popup
@@ -395,7 +397,7 @@ network_revamped_card() {
 
 network_revamped_status_command() {
   case " ${NETWORK_REVAMPED_METRICS} " in
-  *" ${1:-} "*) network_revamped_status "$1" ;;
+  *" ${1:-} "*) network_revamped_status "$1" "${2:-}" ;;
   *) network_revamped_status_refused "${1:-}" ;;
   esac
 }
@@ -535,7 +537,7 @@ network_revamped_run() {
   [ -z "${network_revamped_json}" ] || [ "${1:-}" = list ] || network_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) network_revamped_apply ;;
-  status) network_revamped_status_command "${2:-}" ;;
+  status) network_revamped_status_command "${2:-}" "${3:-}" ;;
   popup) network_revamped_popup ;;
   daemon) network_revamped_daemon_command ;;
   *)

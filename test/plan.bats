@@ -121,6 +121,7 @@ wired() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{net_speed};'
 
   # Act
@@ -130,7 +131,7 @@ wired() {
   [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status speed)\\;" ]]
 }
 
-@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+@test "plan - a placeholder with short forms points each tier at its own form, and a tier that drops it draws nothing" {
   # Arrange
   local tool
   tool=$(tool_path)
@@ -141,7 +142,7 @@ wired() {
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status speed) #{?#{e|>=:#{client_width},200},#(${tool} status ping),#{?#{e|>=:#{client_width},120},#(${tool} status ping),}} #{?#{e|>=:#{client_width},200},#(${tool} status ssid),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#(${tool} status speed),#{?#{e|>=:#{client_width},120},#(${tool} status speed medium),#(${tool} status speed compact)}} #{?#{e|>=:#{client_width},200},#(${tool} status ping),#{?#{e|>=:#{client_width},120},#(${tool} status ping medium),}} #{?#{e|>=:#{client_width},200},#(${tool} status ssid),#{?#{e|>=:#{client_width},120},,}}" ]]
   [[ "${lines[1]}" == "set-option -gq @net_revamped_published speed ssid ping" ]]
 }
 
@@ -158,7 +159,7 @@ wired() {
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@net_revamped_out_speed},#{?#{e|>=:#{client_width},80},#{E:@net_revamped_out_speed},}}#{E:@net_revamped_out_ssid}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@net_revamped_out_speed},#{?#{e|>=:#{client_width},80},#{E:@net_revamped_out_speed_medium},}}#{?#{e|>=:#{client_width},100},#{E:@net_revamped_out_ssid},#{?#{e|>=:#{client_width},80},#{E:@net_revamped_out_ssid_medium},#{E:@net_revamped_out_ssid_compact}}}" ]]
 }
 
 @test "plan - in options mode each placeholder becomes a read of the option the daemon fills" {
@@ -212,6 +213,7 @@ wired() {
 
 @test "plan - a setting given in the environment rides on the key and on every job" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{net_speed}'
 
   # Act
@@ -235,6 +237,7 @@ wired() {
 
 @test "plan - apply sends everything in one tmux call and clears a daemon's claim in jobs mode" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{net_speed}'
 
   # Act
@@ -253,6 +256,7 @@ wired() {
   local tool
   tool=$(tool_path)
   option popup_key F99
+  var @revamped_breakpoints off
   var status-right '#{net_speed}'
   printf '%s\n' "bind-key -N Network details F99 run-shell ${tool} popup" >"${FAKE}/refused"
 
@@ -284,6 +288,26 @@ wired() {
   settled holds ticker_pid someone-else
   run sent '^set-option -gq @net_revamped_ticker_pid [0-9][0-9]*$'
   [[ "${output}" == "1" ]]
+}
+
+@test "plan - the daemon publishes the medium and compact forms beside the full one" {
+  # Arrange
+  wired
+  option published "ping"
+  option ping_enabled 1
+  option ping_format '%s ms'
+  option ping_label 'P'
+  other_owner
+  says ping '64 bytes from 8.8.8.8: icmp_seq=0 ttl=117 time=23.4 ms'
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_ping "P 23 ms"
+  holds out_ping_medium "23 ms"
+  holds out_ping_compact "23"
 }
 
 @test "plan - the daemon ends when another process owns the ticker" {
