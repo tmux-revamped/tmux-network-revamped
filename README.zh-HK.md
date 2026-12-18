@@ -343,7 +343,7 @@ SSID、VPN 名稱、VPN 介面和區域網絡地址在進入狀態列之前，�
 
 | 系統 | 狀態 |
 | :------- | :------- |
-| macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
+| macOS | Apple Silicon 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
