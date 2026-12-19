@@ -310,6 +310,25 @@ wired() {
   holds out_ping_compact "23"
 }
 
+@test "plan - the daemon publishes a placeholder without short forms in its full form only" {
+  # Arrange
+  wired
+  option published "fg_color"
+  option low_fg_color 'red'
+  option medium_fg_color 'red'
+  option high_fg_color 'red'
+  other_owner
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_fg_color "red"
+  run sent '@net_revamped_out_fg_color_'
+  [[ "${output}" == "0" ]]
+}
+
 @test "plan - the daemon ends when another process owns the ticker" {
   # Arrange
   wired
