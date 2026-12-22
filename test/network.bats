@@ -552,6 +552,30 @@ wired() {
   [[ "${output}" == "office-g" ]]
 }
 
+@test "network - the compact form of a VPN link keeps its first 8 characters" {
+  # Arrange
+  sampled
+  option vpn 'wireguard0'
+
+  # Act
+  tool status vpn compact
+
+  # Assert
+  [[ "${output}" == "wireguar" ]]
+}
+
+@test "network - the compact form of the Wi-Fi signal is its medium form" {
+  # Arrange
+  sampled
+  option wifi -52
+
+  # Act
+  tool status wifi compact
+
+  # Assert
+  [[ "${output}" == "-52dBm" ]]
+}
+
 @test "network - the compact form of a name keeps each hash doubled after the cut" {
   # Arrange
   sampled
