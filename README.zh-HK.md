@@ -245,6 +245,14 @@ set -g @net_revamped_compact 'speed fg_color'
 | `@net_revamped_high_thresh` | `1000` | 進入高級別的下載與上載合計速率，單位 KB/s |
 | `@net_revamped_{low,medium,high}_{fg,bg}_color` | 空 | 各級別下 `#{net_fg_color}` 和 `#{net_bg_color}` 輸出的樣式 |
 
+### 通知
+
+`@net_revamped_notify` 設為 `1` 時，執行過可達性探測的更新得不到回應，就發送一次標題為「Network offline」的桌面通知，下一次要待探測再次讀到 `up` 之後。通知需要狀態列中有 `#{net_online}`，並且 `@net_revamped_online_enabled` 為 `1`，因為只有正在使用的佔位符才會令插件執行探測，探測每 `@net_revamped_online_interval` 秒執行一次。
+
+| 選項 | 預設值 | 意思 |
+| :----- | :------- | :----- |
+| `@net_revamped_notify` | `0` | 設為 `1` 時，可達性探測得不到回應就發送桌面通知，每次斷線只發一次 |
+
 ### 內部狀態
 
 以下選項由插件自行寫入，請勿設定。
@@ -256,6 +264,7 @@ set -g @net_revamped_compact 'speed fg_color'
 | `@net_revamped_ticker_pid` | `options` 模式背景程序的程序 ID |
 | `@net_revamped_option_names` | 該背景程序每次讀取的選項名稱 |
 | `@net_revamped_<key>`、`_ts`、`_lock` | 快取的值、其時間戳記和更新鎖，包括上一次的位元組計數器 |
+| `@net_revamped_notified` | 目前這次斷線已通知時為 `1` |
 
 ## 按鍵綁定
 

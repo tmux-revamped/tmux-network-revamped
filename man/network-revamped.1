@@ -161,6 +161,9 @@ The two rising widths in columns, shared by the family, at which a client switch
 .B @net_revamped_online_enabled
 1 requests www.gstatic.com/generate_204 with curl, or pings when curl is missing. The default is 0.
 .TP
+.B @net_revamped_notify
+1 sends a desktop notification when the reachability probe gets no answer, once per outage and again only after the probe read up. It needs #{net_online} in the status line and @net_revamped_online_enabled at 1. The default is 0.
+.TP
 .B @net_revamped_vpn_interval
 Seconds between VPN link probes. The default is 30.
 .TP
@@ -314,6 +317,7 @@ The stored reading lives in
 .BR @net_revamped_download ,
 .BR _upload ,
 .BR _total ,
+.BR _notified ,
 the previous counters and their time, and one option per probe with its
 time. apply records the placeholders the status line uses in
 .BR @net_revamped_published ,

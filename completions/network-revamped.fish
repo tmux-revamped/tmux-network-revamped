@@ -23,6 +23,7 @@ complete -c network-revamped -l compact -x -d 'placeholders a narrow client show
 complete -c network-revamped -l ping-enabled -x -a '0 1' -d 'turn the ping probe on'
 complete -c network-revamped -l public-ip-enabled -x -a '0 1' -d 'turn the public address probe on'
 complete -c network-revamped -l online-enabled -x -a '0 1' -d 'turn the reachability probe on'
+complete -c network-revamped -l notify -x -a '0 1' -d '1 notifies once when the reachability probe gets no answer'
 complete -c network-revamped -l vpn-interval -x -d 'seconds between VPN link probes'
 complete -c network-revamped -l vpn-name-interval -x -d 'seconds between VPN name probes'
 complete -c network-revamped -l ip-interval -x -d 'seconds between LAN address probes'

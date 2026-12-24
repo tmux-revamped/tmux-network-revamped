@@ -517,3 +517,17 @@ STUB
   [[ "${status}" -eq 0 ]]
   [[ "${lines[0]}" == "network-revamped "* ]]
 }
+
+@test "commands - doctor names the notifier" {
+  # Arrange
+  wired
+  rm -f "${BATS_TEST_TMPDIR}/farm/osascript" "${BATS_TEST_TMPDIR}/farm/notify-send"
+  quiet notify-send ':'
+
+  # Act
+  tool doctor
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" =~ notifier\ +ok\ +notify-send ]]
+}

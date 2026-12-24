@@ -9,6 +9,8 @@ NETWORK_REVAMPED_NETWORK_LOADED=1
 . "${REVAMPED_LIB}/platform.sh"
 # shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
+# shellcheck source=SCRIPTDIR/../lib/notify.sh
+. "${REVAMPED_LIB}/notify.sh"
 # shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
 # shellcheck source=SCRIPTDIR/../lib/publish.sh
@@ -588,6 +590,19 @@ network_revamped_probes() {
   network_revamped_probes_remote
 }
 
+network_revamped_alert() {
+  [ "${NETWORK_REVAMPED_S_notify}" = 1 ] || return 0
+  case "${NETWORK_REVAMPED_READ}:${NETWORK_REVAMPED_S_notified}" in
+  :1) return 0 ;;
+  :*)
+    network_revamped_store notified 1 || return
+    revamped_notify_send "Network offline" "The online check got no answer."
+    ;;
+  *:1) network_revamped_store notified 0 ;;
+  *) return 0 ;;
+  esac
+}
+
 network_revamped_probes_remote() {
   if [ "${NETWORK_REVAMPED_S_ping_enabled}" = 1 ] && network_revamped_due ping "${NETWORK_REVAMPED_S_ping_ts}" "${NETWORK_REVAMPED_S_ping_interval}" "${NETWORK_REVAMPED_DEFAULT_PING}"; then
     network_revamped_read_ping || return
@@ -599,7 +614,8 @@ network_revamped_probes_remote() {
   fi
   if [ "${NETWORK_REVAMPED_S_online_enabled}" = 1 ] && network_revamped_due online "${NETWORK_REVAMPED_S_online_ts}" "${NETWORK_REVAMPED_S_online_interval}" "${NETWORK_REVAMPED_DEFAULT_PROBE}"; then
     network_revamped_read_online || return
-    network_revamped_keep online
+    network_revamped_keep online || return
+    network_revamped_alert
   fi
 }
 

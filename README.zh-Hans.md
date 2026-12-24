@@ -245,6 +245,14 @@ set -g @net_revamped_compact 'speed fg_color'
 | `@net_revamped_high_thresh` | `1000` | 进入高档位的下载与上传合计速率，单位 KB/s |
 | `@net_revamped_{low,medium,high}_{fg,bg}_color` | 空 | 各档位下 `#{net_fg_color}` 和 `#{net_bg_color}` 输出的样式 |
 
+### 通知
+
+`@net_revamped_notify` 设为 `1` 时，运行过可达性探测的刷新得不到响应，就发送一次标题为“Network offline”的桌面通知，下一次要等探测再次读到 `up` 之后。通知需要状态栏里有 `#{net_online}`，并且 `@net_revamped_online_enabled` 为 `1`，因为只有正在使用的占位符才会让插件运行探测，探测每 `@net_revamped_online_interval` 秒运行一次。
+
+| 选项 | 默认值 | 含义 |
+| :----- | :------- | :----- |
+| `@net_revamped_notify` | `0` | 设为 `1` 时，可达性探测得不到响应就发送桌面通知，每次断网只发一次 |
+
 ### 内部状态
 
 以下选项由插件自己写入，请勿设置。
@@ -256,6 +264,7 @@ set -g @net_revamped_compact 'speed fg_color'
 | `@net_revamped_ticker_pid` | `options` 模式后台进程的进程 ID |
 | `@net_revamped_option_names` | 该后台进程每次读取的选项名称 |
 | `@net_revamped_<key>`、`_ts`、`_lock` | 缓存的值、其时间戳和刷新锁，包括上一次的字节计数器 |
+| `@net_revamped_notified` | 当前这次断网已通知时为 `1` |
 
 ## 按键绑定
 

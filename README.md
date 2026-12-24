@@ -245,6 +245,14 @@ Every option is also a command option with dashes, such as `--precision 2`, and 
 | `@net_revamped_high_thresh` | `1000` | Combined download and upload, in KB/s, that starts the high tier |
 | `@net_revamped_{low,medium,high}_{fg,bg}_color` | empty | Style printed by `#{net_fg_color}` and `#{net_bg_color}` in each tier |
 
+### Notifications
+
+`@net_revamped_notify` set to `1` sends one desktop notification, titled "Network offline", when a refresh that ran the reachability probe gets no answer, and the next only after the probe read `up` again. Notifications need `#{net_online}` in the status line and `@net_revamped_online_enabled` at `1`, because only a placeholder in use makes the plugin run the probe, which it does every `@net_revamped_online_interval` seconds.
+
+| Option | Default | Meaning |
+| :------- | :-------- | :-------- |
+| `@net_revamped_notify` | `0` | `1` sends a desktop notification when the reachability probe gets no answer, once per outage |
+
 ### Internal state
 
 The plugin writes these options itself. Do not set them.
@@ -256,6 +264,7 @@ The plugin writes these options itself. Do not set them.
 | `@net_revamped_ticker_pid` | Process id of the `options` mode background process |
 | `@net_revamped_option_names` | Option names that background process reads each tick |
 | `@net_revamped_<key>`, `_ts`, `_lock` | Cached values, their timestamps and refresh locks, including the previous byte counters |
+| `@net_revamped_notified` | `1` while the current outage was notified |
 
 ## Key bindings
 

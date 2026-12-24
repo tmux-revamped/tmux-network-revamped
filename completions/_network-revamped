@@ -29,6 +29,7 @@ _network_revamped() {
     '--ping-enabled[turn the ping probe on]:value:(0 1)' \
     '--public-ip-enabled[turn the public address probe on]:value:(0 1)' \
     '--online-enabled[turn the reachability probe on]:value:(0 1)' \
+    '--notify[1 notifies once when the reachability probe gets no answer]:value:(0 1)' \
     '--vpn-interval[seconds between VPN link probes]:value:' \
     '--vpn-name-interval[seconds between VPN name probes]:value:' \
     '--ip-interval[seconds between LAN address probes]:value:' \

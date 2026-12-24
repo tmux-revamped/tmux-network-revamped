@@ -8,6 +8,7 @@ wireless           ok       <path>, holds the Wi-Fi signal
 iw                 warn     neither iwgetid nor iw is installed, so the Wi-Fi name stays empty: apt install iw
 ping               warn     without it the latency stays empty
 curl               warn     without it the public address stays empty and reachability falls back to ping
+notifier           warn     no osascript or notify-send, so notifications stay in the status line
 clock              ok       date counts nanoseconds, so a rate is exact to the millisecond
 settings           ok       every option holds a value it knows
 keys               ok       every key it binds is free or its own

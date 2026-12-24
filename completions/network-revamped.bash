@@ -32,6 +32,10 @@ _network_revamped() {
     _network_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
+  --notify)
+    _network_revamped_reply -W "0 1" -- "${cur}" || :
+    return
+    ;;
   --icons)
     _network_revamped_reply -W "ascii nerd" -- "${cur}" || :
     return
@@ -46,7 +50,7 @@ _network_revamped() {
   *) ;;
   esac
 
-  _network_revamped_reply -W "apply list status refresh card popup daemon doctor version help --json --theme --popup-key --interface --interval --precision --smoothing --render --medium --compact --ping-enabled --public-ip-enabled --online-enabled --vpn-interval --vpn-name-interval --ip-interval --connections-interval --wifi-interval --ssid-interval --online-interval --ping-interval --public-ip-interval --speed-format --ping-format --wifi-format --online-up-text --online-down-text --icons --fixed-width --download-label --upload-label --speed-label --vpn-label --vpn-name-label --ip-label --wifi-label --ssid-label --connections-label --ping-label --public-ip-label --online-label --download-width --upload-width --speed-width --vpn-width --vpn-name-width --ip-width --wifi-width --ssid-width --connections-width --ping-width --public-ip-width --online-width --medium-thresh --high-thresh --low-fg-color --medium-fg-color --high-fg-color --low-bg-color --medium-bg-color --high-bg-color" -- "${cur}" || :
+  _network_revamped_reply -W "apply list status refresh card popup daemon doctor version help --json --theme --popup-key --interface --interval --precision --smoothing --render --medium --compact --ping-enabled --public-ip-enabled --online-enabled --notify --vpn-interval --vpn-name-interval --ip-interval --connections-interval --wifi-interval --ssid-interval --online-interval --ping-interval --public-ip-interval --speed-format --ping-format --wifi-format --online-up-text --online-down-text --icons --fixed-width --download-label --upload-label --speed-label --vpn-label --vpn-name-label --ip-label --wifi-label --ssid-label --connections-label --ping-label --public-ip-label --online-label --download-width --upload-width --speed-width --vpn-width --vpn-name-width --ip-width --wifi-width --ssid-width --connections-width --ping-width --public-ip-width --online-width --medium-thresh --high-thresh --low-fg-color --medium-fg-color --high-fg-color --low-bg-color --medium-bg-color --high-bg-color" -- "${cur}" || :
 }
 
 complete -F _network_revamped network-revamped

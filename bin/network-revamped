@@ -87,6 +87,9 @@ probes:
   --public-ip-enabled 0|1    1 asks icanhazip.com for the public address
   --online-enabled 0|1       1 requests www.gstatic.com/generate_204, or
                              pings when curl is missing
+  --notify 0|1               1 sends a desktop notification when the
+                             reachability probe gets no answer, once per
+                             outage
   --PROBE-interval SECONDS   how long one probe stays fresh: vpn, vpn-name,
                              ip, connections, wifi, ssid, online, ping or
                              public-ip
@@ -149,6 +152,8 @@ tmux options:
                                      (default 0)
   @net_revamped_online_enabled       1 turns the reachability probe on
                                      (default 0)
+  @net_revamped_notify               1 notifies once when the reachability
+                                     probe gets no answer (default 0)
   @net_revamped_vpn_interval         seconds between VPN link probes
                                      (default 30)
   @net_revamped_vpn_name_interval    seconds between VPN name probes
@@ -195,11 +200,12 @@ notes:
   once, and starts one background sample when the rates are older than the
   interval. A probe runs only for a placeholder the status line uses. With
   --render options each placeholder reads a tmux option that a background
-  process fills on every tick, so a status refresh starts no process. A
-  client narrower than the higher breakpoint shows only the placeholders
-  --medium names, and one narrower than the lower breakpoint only those
-  --compact names; all keeps every one, off none, and @revamped_breakpoints
-  off shows every placeholder at any width.
+  process fills on every tick, so a status refresh starts no process.
+  --notify 1 needs #{net_online} in the status line and the reachability
+  probe on. A client narrower than the higher breakpoint shows only the
+  placeholders --medium names, and one narrower than the lower breakpoint
+  only those --compact names; all keeps every one, off none, and
+  @revamped_breakpoints off shows every placeholder at any width.
 
 examples:
   network-revamped status speed
@@ -306,6 +312,7 @@ network_revamped_doctor() {
   fi
   network_revamped_doctor_source ping "measures the latency when @net_revamped_ping_enabled is 1" "without it the latency stays empty"
   network_revamped_doctor_source curl "fetches the public address and tests reachability when their options are 1" "without it the public address stays empty and reachability falls back to ping"
+  revamped_doctor_notifier
   network_revamped_doctor_clock || return
   network_revamped_doctor_settings || return
   network_revamped_doctor_keys
@@ -496,6 +503,7 @@ network_revamped_check() {
   network_revamped_check_switch ping-enabled "${NETWORK_REVAMPED_PING_ENABLED-0}" || return
   network_revamped_check_switch public-ip-enabled "${NETWORK_REVAMPED_PUBLIC_IP_ENABLED-0}" || return
   network_revamped_check_switch online-enabled "${NETWORK_REVAMPED_ONLINE_ENABLED-0}" || return
+  network_revamped_check_switch notify "${NETWORK_REVAMPED_NOTIFY-0}" || return
   network_revamped_check_choices
 }
 

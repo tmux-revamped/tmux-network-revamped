@@ -245,6 +245,14 @@ set -g @net_revamped_compact 'speed fg_color'
 | `@net_revamped_high_thresh` | `1000` | 多い段階が始まる、ダウンロードとアップロードの合計（KB/s） |
 | `@net_revamped_{low,medium,high}_{fg,bg}_color` | 空 | 各段階で `#{net_fg_color}` と `#{net_bg_color}` が出力するスタイル |
 
+### 通知
+
+`@net_revamped_notify` を `1` にすると、到達性プローブを実行した更新が応答を得られなかったときにデスクトップ通知を「Network offline」というタイトルで1回送ります。次の通知は、プローブが再び `up` を読んだ後にだけ送られます。通知にはステータスラインの `#{net_online}` と `@net_revamped_online_enabled` の `1` が必要です。使われているプレースホルダーがあるときだけプラグインがプローブを実行し、`@net_revamped_online_interval` 秒ごとに実行するためです。
+
+| オプション | 既定値 | 意味 |
+| :----------- | :------- | :----- |
+| `@net_revamped_notify` | `0` | `1` で、到達性プローブが応答を得られなかったときにデスクトップ通知を送ります。障害ごとに1回です |
+
 ### 内部状態
 
 以下のオプションはプラグイン自身が書き込みます。設定しないでください。
@@ -256,6 +264,7 @@ set -g @net_revamped_compact 'speed fg_color'
 | `@net_revamped_ticker_pid` | `options` モードのバックグラウンドプロセスのプロセス ID |
 | `@net_revamped_option_names` | そのバックグラウンドプロセスが毎回読み取るオプション名 |
 | `@net_revamped_<key>`、`_ts`、`_lock` | キャッシュした値、そのタイムスタンプと更新ロック。前回のバイトカウンターも含みます |
+| `@net_revamped_notified` | 現在の障害を通知済みの間は `1` |
 
 ## キーバインド
 
