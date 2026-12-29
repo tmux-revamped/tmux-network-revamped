@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.1.0](https://github.com/tmux-revamped/tmux-network-revamped/compare/v2.0.1...v2.1.0) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([b9f9a74](https://github.com/tmux-revamped/tmux-network-revamped/commit/b9f9a748d4b71419bebc40016c69a956964d192e))
+* offer no file after a fish option's value ([6d5872b](https://github.com/tmux-revamped/tmux-network-revamped/commit/6d5872b6db7d42ac68dc09b696b83775cca01126))
+
+### Features
+
+* draw shorter network forms on narrow clients ([fc11636](https://github.com/tmux-revamped/tmux-network-revamped/commit/fc116367318a9b85e80c45d0cb458fa0b252c51b))
+* drop detail placeholders on narrow clients ([f114f26](https://github.com/tmux-revamped/tmux-network-revamped/commit/f114f26b3ccb8286c1e955fafe4f08dbd14887cf))
+* notify when the network goes offline ([f17ac1b](https://github.com/tmux-revamped/tmux-network-revamped/commit/f17ac1b856f816314d8197e66c5231f9eb35bb1b))
+
 ## [2.0.1](https://github.com/tmux-revamped/tmux-network-revamped/compare/v2.0.0...v2.0.1) (2026-11-30)
 
 ### Bug Fixes
